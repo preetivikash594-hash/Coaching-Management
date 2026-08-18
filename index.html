@@ -1,0 +1,1792 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Coaching App</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Arial,Helvetica,sans-serif;color:#202944;background:linear-gradient(135deg,#f7f9ff,#fff5fa,#f2fbff)}
+button,input,select,textarea{font:inherit}button{cursor:pointer}.hidden{display:none!important}
+.btn{border:0;border-radius:11px;padding:11px 15px;font-weight:700}.primary{color:#fff;background:linear-gradient(135deg,#5b55e8,#8068ff)}.success{color:#fff;background:linear-gradient(135deg,#11a878,#35c98c)}.danger{color:#fff;background:linear-gradient(135deg,#e94f72,#ff6c68)}.soft{background:#eef1f8;color:#43506c}.full{width:100%}
+.card{background:rgba(255,255,255,.96);border:1px solid #e2e7f0;border-radius:18px;padding:18px;box-shadow:0 10px 30px rgba(45,55,100,.08)}
+
+/* Splash + Login screens — supplied reference structure */
+#splashScreen{position:fixed;inset:0;z-index:1000;display:flex;align-items:center;justify-content:center;background:#fff;transition:opacity .45s ease,visibility .45s ease}
+#splashScreen.hide{opacity:0;visibility:hidden;pointer-events:none}
+.splash-inner{width:min(430px,92vw);min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:38px 24px 28px}
+.splash-logo{width:122px;height:122px;border-radius:28px;display:grid;place-items:center;margin-bottom:18px;background:#fff;border:2px solid #d9dee8;box-shadow:0 10px 28px rgba(40,55,80,.10);overflow:hidden;font-size:64px}
+.splash-logo img{width:100%;height:100%;object-fit:contain;padding:8px}
+.splash-name{font-size:31px;line-height:1.08;font-weight:900;letter-spacing:.4px;color:#24458f;text-transform:uppercase}
+.splash-coaching{margin-top:8px;font-size:18px;font-weight:800;color:#2f6a3b;letter-spacing:.8px}
+.splash-tagline{margin-top:14px;font-size:16px;color:#293c8c;font-weight:600;letter-spacing:.2px}
+.splash-powered{margin-top:auto;padding-top:36px;font-size:14px;color:#222;font-weight:600}
+#auth{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:22px;background:#f8f8f6;color:#202944}
+.authbox{width:min(430px,100%);text-align:center;background:#fff;border:1.5px solid #d9d9d9;border-radius:24px;padding:26px 24px 22px;box-shadow:0 12px 35px rgba(35,45,70,.10)}
+.auth-main-logo{width:82px;height:82px;border-radius:20px;margin:0 auto 12px;display:grid;place-items:center;background:#fff;border:0;font-size:52px;overflow:hidden}
+.auth-main-logo img{width:100%;height:100%;object-fit:contain}
+.auth-welcome{font-size:17px;color:#24346e;font-weight:600;margin:0 0 2px}
+.auth-coach-name{font-size:21px;color:#24346e;font-weight:900;margin:0 0 20px}
+.login-choice{display:grid;gap:10px;margin:4px 0 18px}
+.login-choice button{height:52px;border-radius:11px;border:1.5px solid #5964aa;font-weight:800;font-size:16px;letter-spacing:.1px}
+.teacher-choice{background:linear-gradient(135deg,#7754c9,#9a6de3);color:#fff;border-color:#6847b4!important}
+.student-choice{background:linear-gradient(135deg,#356acb,#4c82e5);color:#fff;border-color:#2c5db5!important}
+.auth-or{display:flex;align-items:center;gap:10px;color:#8b8f99;font-size:13px;margin:9px 0 12px}.auth-or:before,.auth-or:after{content:"";height:1px;background:#c9c9c9;flex:1}
+.forgot-link{display:inline-block;border:0;background:transparent;color:#243c8f;font-size:14px;font-weight:700;text-decoration:none;padding:6px 8px;cursor:pointer}
+.login-panel{margin-top:3px;text-align:left}.login-panel .panel-head{display:flex;align-items:center;gap:10px;margin:0 0 16px}.login-panel .panel-back{width:36px;height:36px;border:0;background:#f2f3f6;border-radius:10px;font-size:22px;color:#26335d}.login-panel .panel-title{font-size:19px;font-weight:900;color:#27345f;flex:1;text-align:center;margin-right:36px}.login-panel.teacher-panel .panel-title{color:#6a4bb2}.login-panel.student-panel .panel-title{color:#b13c78}
+.auth-field{margin:11px 0}.auth-field label{display:block;font-size:12px;font-weight:700;margin:0 0 5px;color:#303745}.auth-field .input-shell{position:relative}.auth-field input{width:100%;height:47px;padding:10px 43px 10px 40px;border:1.5px solid #cfd1d6;border-radius:9px;outline:0;background:#fff;color:#252a33}.auth-field input:focus{border-color:#5a66b1;box-shadow:0 0 0 3px #5a66b11c}.auth-field .field-icon{position:absolute;left:12px;top:50%;transform:translateY(-50%);font-size:17px;color:#555}.auth-field .password-toggle{right:5px}
+.login-submit{width:100%;height:48px;border:0;border-radius:9px;color:#fff;font-weight:800;font-size:16px;margin-top:6px}.teacher-submit{background:linear-gradient(135deg,#7654c7,#9a6de3)}.student-submit{background:linear-gradient(135deg,#d24d83,#e2679a)}
+.auth-secondary{display:flex;justify-content:center;gap:8px;align-items:center;margin-top:11px;font-size:12px;color:#777}.auth-secondary button{border:0;background:transparent;color:#3c4f9d;font-weight:700;padding:3px;cursor:pointer}.auth-tools{margin-top:14px;text-align:center}.auth-branding-toggle{border:0;background:transparent;color:#6f7480;font-size:11px;text-decoration:underline;cursor:pointer}
+#brandingPanel{display:none;margin-top:13px;text-align:left}#brandingPanel.open{display:block}
+@media(max-width:600px){.splash-inner{padding:26px 18px 22px}.splash-logo{width:106px;height:106px}.splash-name{font-size:27px}.splash-coaching{font-size:16px}.splash-tagline{font-size:14px}#auth{padding:12px}.authbox{padding:22px 17px 18px;border-radius:20px}.auth-main-logo{width:74px;height:74px}.auth-coach-name{font-size:19px}}
+#auth{min-height:100vh;display:grid;place-items:center;padding:20px;background:linear-gradient(135deg,#6259e9,#8b5cf6,#f65f9c,#ffb45d)}
+.authbox{width:min(470px,100%);text-align:center}.logo{width:92px;height:92px;border-radius:26px;background:linear-gradient(135deg,#6c63ff,#ff5f9e);display:grid;place-items:center;font-size:48px;margin:auto}.brand{font-size:28px;font-weight:800;margin:13px 0 3px;background:linear-gradient(90deg,#5b55e8,#e34f91);-webkit-background-clip:text;color:transparent}.sub,.muted{color:#8792a6;font-size:12px}.tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:18px 0}.tab{padding:12px;border:1px solid #dfe5ef;border-radius:10px;background:#fff;font-weight:700}.tab.active{background:#eeeaff;color:#5b55e8}.field{text-align:left;margin:11px 0}.field label{display:block;font-size:12px;font-weight:700;margin-bottom:5px}.field input,.field select,.field textarea{width:100%;padding:11px;border:1px solid #d8dfeb;border-radius:9px;outline:0}.field textarea{min-height:80px}.password-wrap{position:relative}.password-wrap input{padding-right:48px!important}.password-toggle{position:absolute;right:6px;top:50%;transform:translateY(-50%);border:0;background:transparent;width:37px;height:37px;border-radius:8px}.logo-preview{margin:8px auto 14px;width:90px;text-align:center}.logo-preview img{width:70px;height:70px;border-radius:18px;object-fit:cover;border:3px solid #eeeaff}.logo-preview span{display:block;font-size:10px;color:#8792a6;margin-top:4px}
+.side{position:fixed;left:0;top:0;bottom:0;width:245px;background:linear-gradient(180deg,#fff,#f8f5ff,#fff5fa);border-right:1px solid #e3e8f1;padding:18px;z-index:100}.sidebrand{display:flex;align-items:center;gap:9px;border-bottom:1px solid #edf0f5;padding-bottom:17px}.sidebrand span{font-size:31px}.sidebrand img{width:38px;height:38px;border-radius:10px;object-fit:cover;display:block}.nav{margin-top:16px}.nav button{width:100%;border:0;background:transparent;text-align:left;padding:11px 12px;border-radius:9px;color:#53617b;margin:2px 0}.nav button:hover,.nav button.active{background:linear-gradient(90deg,#eeeaff,#ffeaf4);color:#5b55e8;font-weight:700}
+.main{margin-left:245px;padding:22px;min-height:100vh}.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}.top h1{margin:0;font-size:25px}.user{width:42px;height:42px;border-radius:50%;background:#eeeaff;display:grid;place-items:center}.grid{display:grid;gap:14px}.g4{grid-template-columns:repeat(4,1fr)}.g2{grid-template-columns:repeat(2,1fr)}.welcome{display:flex;justify-content:space-between;align-items:center;background:linear-gradient(120deg,#eeeaff,#fff0f7,#effbff)}.hello{font-size:21px;font-weight:800}.hero{font-size:55px}.stat{display:flex;align-items:center;gap:12px}.ico{width:45px;height:45px;border-radius:14px;background:linear-gradient(135deg,#eeeaff,#ffeaf4);display:grid;place-items:center;font-size:21px}.stat strong{display:block;font-size:23px}.stat small{color:#8290a8}.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}.toolbar input,.toolbar select{padding:10px;border:1px solid #d8dfeb;border-radius:9px}.tablewrap{overflow:auto}.table{width:100%;border-collapse:collapse}.table th,.table td{padding:10px 7px;border-bottom:1px solid #edf0f5;text-align:left;font-size:13px}.table th{color:#7b879c;font-size:11px}.badge{padding:4px 8px;border-radius:99px;font-size:11px;font-weight:700}.ok{background:#e8f7ef;color:#207b50}.wait{background:#fff1d9;color:#9a681d}.no{background:#ffeaea;color:#c33f3f}.item{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid #edf0f5}.item:last-child{border:0}.item b{display:block;margin-bottom:4px}.quick{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.quick button{background:#fff;border:1px solid #e0e6ef;border-radius:13px;padding:14px}.quick span{font-size:24px;display:block;margin-bottom:5px}.progress{height:9px;background:#e7ebf2;border-radius:99px;overflow:hidden}.progress i{height:100%;display:block;background:linear-gradient(90deg,#20a46b,#4dd49b)}.modal{position:fixed;inset:0;background:#18233b88;display:none;align-items:center;justify-content:center;padding:15px;z-index:300}.modal.open{display:flex}.modalbox{background:#fff;width:min(620px,100%);max-height:90vh;overflow:auto;border-radius:16px;padding:20px}.modalhead{display:flex;justify-content:space-between}.close{border:0;background:#eef1f6;border-radius:50%;width:34px;height:34px}.toast{position:fixed;right:20px;bottom:20px;background:#202b43;color:#fff;padding:12px 16px;border-radius:10px;display:none;z-index:500}.toast.show{display:block}.mobile{display:none}.empty{text-align:center;padding:22px;color:#8792a6}.menu-overlay{display:none}
+@media(max-width:850px){.side{display:none;width:270px;box-shadow:8px 0 25px #0002}.side.mobile-open{display:block}.menu-overlay{display:none;position:fixed;inset:0;background:#18233b66;z-index:90}.menu-overlay.show{display:block}.main{margin-left:0;padding:14px}.mobile{display:inline-block}.g4{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:600px){.g2,.g4{grid-template-columns:1fr}.quick{grid-template-columns:repeat(2,1fr)}}
+
+
+/* Student Attendance — reference-style layout */
+.attendance-page{max-width:760px;margin:0 auto;padding-bottom:30px}
+.att-head{display:flex;align-items:center;gap:10px;margin-bottom:12px;padding:2px 2px}
+.att-head .att-back{width:42px;height:42px;border:1px solid #d8dce5;background:#fff;border-radius:12px;font-size:25px;color:#27335c}
+.att-head h2{margin:0;font-size:24px;color:#263464;font-weight:800;flex:1;text-align:center}
+.att-head .att-cal-icon{width:42px;height:42px;display:grid;place-items:center;font-size:24px;background:#fff;border:1px solid #d8dce5;border-radius:12px}
+.att-summary{border:1.5px solid #b6a5d9;border-radius:12px;background:#fff;padding:12px 14px;margin-bottom:12px;box-shadow:0 4px 14px rgba(52,57,85,.05)}
+.att-summary-row{display:grid;grid-template-columns:30px 1fr auto;align-items:center;gap:7px;min-height:34px;color:#303846;font-size:15px}
+.att-summary-row .sicon{font-size:20px;text-align:center}
+.att-summary-row .svalue{font-weight:700;color:#222b43}
+.att-summary-row.present .svalue{color:#25864e}
+.att-summary-row.absent .svalue{color:#cf4545}
+.att-summary-row.percent .svalue{color:#3c4c9b}
+.att-calendar-title{font-size:18px;font-weight:800;color:#3b4a86;margin:10px 4px 8px}
+.att-calendar{border:1.5px solid #c9cdd7;border-radius:8px;overflow:hidden;background:#fff}
+.att-monthbar{display:grid;grid-template-columns:44px 1fr 44px;align-items:center;border-bottom:1px solid #c9cdd7;min-height:42px;text-align:center}
+.att-monthbar button{height:42px;border:0;background:#fff;font-size:25px;color:#252a36}
+.att-monthbar strong{font-size:18px;color:#28324d}
+.att-week,.att-days{display:grid;grid-template-columns:repeat(7,1fr)}
+.att-week div{padding:8px 3px;text-align:center;border-right:1px solid #d6d9df;border-bottom:1px solid #d6d9df;font-size:13px;font-weight:700;color:#333b4b;background:#fafafa}
+.att-week div:last-child{border-right:0}
+.att-day{min-height:57px;padding:5px 3px;border-right:1px solid #d6d9df;border-bottom:1px solid #d6d9df;position:relative;background:#fff}
+.att-day:nth-child(7n){border-right:0}
+.att-day .day-no{font-size:13px;color:#303746;display:block;text-align:left;padding-left:4px}
+.att-day .status-dot{width:13px;height:13px;border-radius:50%;display:block;margin:5px auto 0;border:1px solid rgba(0,0,0,.12)}
+.att-day.present .status-dot{background:#38a85f}
+.att-day.absent .status-dot{background:#e04444}
+.att-day.noclass .status-dot{background:#bdbdbd}
+.att-day.blank{background:#fbfbfb}
+.att-day.today{box-shadow:inset 0 0 0 2px #6372c8}
+.att-legend{display:flex;justify-content:center;gap:22px;flex-wrap:wrap;padding:11px 5px 3px;font-size:13px;color:#303746}
+.att-legend-item{display:flex;align-items:center;gap:6px}
+.att-legend-dot{width:15px;height:15px;border-radius:50%;border:1px solid rgba(0,0,0,.14)}
+.att-legend-dot.present{background:#38a85f}.att-legend-dot.absent{background:#e04444}.att-legend-dot.noclass{background:#bdbdbd}
+@media(max-width:600px){
+ .attendance-page{padding:0 2px 24px}
+ .att-head h2{font-size:20px}
+ .att-summary-row{font-size:14px}
+ .att-day{min-height:51px}
+ .att-day .day-no{font-size:12px}
+ .att-day .status-dot{width:11px;height:11px}
+ .att-week div{font-size:11px;padding:7px 2px}
+ .att-monthbar strong{font-size:16px}
+ .att-legend{gap:13px;font-size:12px}
+}
+
+
+/* Student Fees — reference-style layout */
+.fees-page{max-width:760px;margin:0 auto;padding:0 2px 30px;color:#30323a}
+.fees-head{display:grid;grid-template-columns:42px 1fr 42px;align-items:center;gap:8px;margin-bottom:12px;padding:2px 2px}
+.fees-back,.fees-more{width:42px;height:42px;border:1px solid #d7dbe4;background:#fff;border-radius:12px;color:#27335c;font-size:27px;display:grid;place-items:center;line-height:1}
+.fees-more{font-size:28px}
+.fees-head h2{margin:0;text-align:center;color:#263464;font-size:24px;font-weight:800}
+.fees-section-title{font-size:18px;font-weight:800;color:#2e3d7e;margin:5px 4px 8px}
+.fees-current{display:flex;align-items:center;gap:22px;border:1.5px solid #c7c2b8;border-radius:9px;background:#fff;padding:14px 18px;box-shadow:0 3px 10px rgba(50,60,80,.04)}
+.fees-money-icon{width:58px;height:65px;display:grid;place-items:center;position:relative;font-size:48px;line-height:1}
+.fees-money-icon span{position:absolute;font-size:18px;font-weight:900;color:#292929;top:25px;left:21px}
+.fees-current-rows{flex:1;display:grid;gap:7px}
+.fees-current-rows>div{display:grid;grid-template-columns:90px 1fr;gap:12px;font-size:17px;line-height:1.15}
+.fees-current-rows b{font-weight:500;color:#252525}
+.fees-current-rows .due-row b{color:#c73535}
+.history-title{margin-top:16px}
+.fees-history{border:1.5px solid #aaa6c8;border-radius:5px;overflow:hidden;background:#fff}
+.fees-history-head,.fees-history-row{display:grid;grid-template-columns:1fr 1fr 1fr;align-items:center}
+.fees-history-head{background:#f8f8fb;color:#293c8c;font-size:16px;font-weight:700}
+.fees-history-head span,.fees-history-row span{padding:8px 10px;border-right:1px solid #bfc1ca;border-bottom:1px solid #bfc1ca}
+.fees-history-head span:last-child,.fees-history-row span:last-child{border-right:0}
+.fees-history-row:last-child span{border-bottom:0}
+.fees-history-row{font-size:15px;color:#2d3139}
+.fees-history-row .paid{color:#16824e;font-weight:700}
+.fees-history-row .pending{color:#c43b3b;font-weight:700}
+.fees-empty{text-align:center;padding:18px;color:#8792a6}
+.fees-online-note{margin:16px 4px 8px;color:#26713c;font-size:15px;font-weight:700}
+.fees-online{display:flex;align-items:center;justify-content:center;gap:13px;width:min(360px,92%);margin:0 auto;padding:12px 16px;border:1.5px solid #5e638f;border-radius:10px;background:#fff;color:#293c8c;font-size:17px;font-weight:800}
+.fees-online span{font-size:24px;color:#222}
+.fees-online-hint{text-align:center;margin-top:9px;color:#293c8c;font-size:14px}
+@media(max-width:600px){
+ .fees-page{padding-bottom:24px}
+ .fees-head h2{font-size:21px}
+ .fees-current{gap:12px;padding:13px 12px}
+ .fees-current-rows>div{grid-template-columns:72px 1fr;font-size:15px}
+ .fees-money-icon{transform:scale(.9)}
+ .fees-history-head,.fees-history-row{font-size:13px}
+ .fees-history-head span,.fees-history-row span{padding:8px 7px}
+ .fees-online-note{font-size:13px}
+}
+
+/* Teacher dashboard — designed to match the supplied reference */
+.teacher-dashboard-page{padding-top:0}
+.teacher-dashboard-page>.top{display:none}
+.teacher-dashboard{max-width:980px;margin:0 auto;padding-bottom:92px}
+.td-header{height:64px;display:flex;align-items:center;justify-content:space-between;gap:12px;background:#fff;border-bottom:1px solid #e8eaf0;padding:0 8px 0 2px;margin:0 -4px 14px;border-radius:0 0 16px 16px}
+.td-brand{display:flex;align-items:center;gap:10px;min-width:0}
+.td-menu{width:42px;height:42px;border:0;background:#fff;border-radius:12px;font-size:27px;line-height:1}
+.td-logo{width:40px;height:40px;border-radius:12px;overflow:hidden;background:#eeeaff;display:grid;place-items:center;font-size:23px;flex:none}
+.td-logo img{width:100%;height:100%;object-fit:cover}
+.td-coach{font-size:18px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#27335c}
+.td-notify{width:42px;height:42px;border:0;background:#fff4bd;border-radius:14px;font-size:23px;position:relative}
+.td-badge{position:absolute;right:-2px;top:-3px;background:#ef4f4f;color:#fff;border:2px solid #fff;border-radius:99px;min-width:21px;height:21px;padding:0 4px;font-size:11px;font-weight:800;display:grid;place-items:center}
+.td-welcome{border:1px solid #dce6d7;border-radius:22px;padding:22px 20px;min-height:180px;display:flex;align-items:center;justify-content:space-between;overflow:hidden;background:linear-gradient(135deg,#f2f7e8 0%,#fffdf4 55%,#eef8f5 100%);box-shadow:0 8px 22px rgba(64,80,50,.07)}
+.td-welcome-copy h2{margin:0 0 9px;font-size:23px;color:#243653}
+.td-welcome-copy .teacher-name{color:#4b4fb0;font-size:24px;font-weight:800}
+.td-date{margin-top:12px;color:#5d6574;font-size:15px;line-height:1.7}
+.td-teacher-emoji{font-size:82px;filter:drop-shadow(0 8px 8px #50608033);margin-right:10px}
+.td-actions-title{font-size:19px;margin:20px 2px 11px;color:#27335c}
+.td-actions{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.td-action{min-height:126px;border-radius:18px;border:1px solid #d7ddea;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;font-weight:800;font-size:15px;box-shadow:0 5px 14px rgba(48,55,80,.06);transition:transform .15s,box-shadow .15s}
+.td-action:hover{transform:translateY(-2px);box-shadow:0 9px 20px rgba(48,55,80,.10)}
+.td-action .aicon{font-size:39px;line-height:1}
+.td-a1{background:#f0f4ff}.td-a2{background:#eff9e9}.td-a3{background:#fff6dc}.td-a4{background:#f1ecff}.td-a5{background:#ffecef}.td-a6{background:#edf6fb}
+.td-summary{margin-top:20px;border:1px solid #d8ded7;border-radius:18px;padding:17px 19px;background:linear-gradient(135deg,#f8fbf0,#fffdf9)}
+.td-summary h3{margin:0 0 10px;color:#395f45;font-size:18px}
+.td-summary p{margin:9px 0;font-size:15px}.td-summary .num{font-weight:800;color:#344fa2}.td-summary .danger-num{font-weight:800;color:#d84b4b}
+.td-bottom{position:fixed;left:245px;right:0;bottom:0;height:74px;background:#fff;border-top:1px solid #dfe3eb;display:grid;grid-template-columns:repeat(4,1fr);z-index:80;padding:7px max(12px,calc((100vw - 980px)/2)) 6px}
+.td-bottom button{border:0;background:transparent;color:#4f5668;font-size:12px;font-weight:700;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border-radius:12px}
+.td-bottom button.active{color:#3e55c7;background:#f0f2ff}.td-bottom .bicon{font-size:24px;line-height:1}
+@media(max-width:850px){
+ .teacher-dashboard{padding:0 2px 90px}
+ .td-header{margin:0 -2px 12px;border-radius:0 0 15px 15px}
+ .td-bottom{left:0}
+ .td-welcome{min-height:175px}
+ .td-teacher-emoji{font-size:70px}
+}
+@media(max-width:560px){
+ .td-coach{font-size:16px;max-width:210px}
+ .td-welcome{padding:18px 16px}
+ .td-welcome-copy h2{font-size:19px}
+ .td-welcome-copy .teacher-name{font-size:21px}
+ .td-date{font-size:13px}
+ .td-teacher-emoji{font-size:62px}
+ .td-actions{gap:9px}
+ .td-action{min-height:108px;border-radius:15px;font-size:13px}
+ .td-action .aicon{font-size:34px}
+}
+
+/* Logo fitting: uploaded logo will always stay inside the exact logo shape */
+.brand-logo-shape{
+  width:42px;
+  height:42px;
+  border-radius:50%;
+  object-fit:cover;
+  object-position:center;
+  display:block;
+  background:#fff;
+  border:2px solid #eeeaff;
+  overflow:hidden;
+}
+.login-logo-shape{
+  width:92px;
+  height:92px;
+  border-radius:26px;
+  object-fit:cover;
+  object-position:center;
+  display:block;
+  background:#fff;
+  overflow:hidden;
+}
+
+/* Keep every dashboard/header logo inside its own shape */
+.td-logo img,
+.logo-preview img,
+#loginLogo img,
+#loginLogoPreviewImg,
+#logoPreviewImg{
+  width:100%;
+  height:100%;
+  display:block;
+  object-fit:cover;
+  object-position:center;
+}
+
+/* Preview boxes must crop the image to their own shape, not stretch it */
+.td-logo,
+.logo-preview img,
+#loginLogo,
+#loginLogoPreview,
+#logoPreview{
+  overflow:hidden;
+}
+
+.logo-preview img{
+  width:70px;
+  height:70px;
+  border-radius:18px;
+  object-fit:cover;
+  object-position:center;
+  border:3px solid #eeeaff;
+}
+#loginLogoPreview{
+  width:90px;
+}
+#loginLogoPreviewImg{
+  width:70px;
+  height:70px;
+  margin:auto;
+  border-radius:18px;
+}
+.student-profile-screen{max-width:760px;margin:0 auto;padding-bottom:30px}.student-profile-card{background:#fff;border:1px solid #e0e4ec;border-radius:24px;box-shadow:0 12px 35px rgba(45,55,100,.10);overflow:hidden}.sp-topbar{height:66px;display:flex;align-items:center;justify-content:space-between;padding:0 18px;border-bottom:1px solid #edf0f5}.sp-back{border:0;background:transparent;font-size:28px;line-height:1;cursor:pointer;color:#43506c}.sp-more{border:0;background:transparent;font-size:26px;color:#43506c}.sp-title{font-size:20px;font-weight:800}.sp-hero{text-align:center;padding:22px 18px 12px}.sp-photo{width:112px;height:112px;border-radius:50%;object-fit:cover;object-position:center;display:block;margin:0 auto 10px;background:#edf3f9;border:4px solid #dce5ee}.sp-photo-fallback{width:112px;height:112px;border-radius:50%;display:grid;place-items:center;margin:0 auto 10px;background:#edf3f9;border:4px solid #dce5ee;font-size:62px}.sp-name{margin:0;color:#302d80;font-size:24px}.sp-info{padding:8px 24px 14px}.sp-row{display:grid;grid-template-columns:38px 1fr auto 1fr;align-items:center;gap:8px;padding:9px 0;font-size:15px}.sp-icon{font-size:21px;text-align:center}.sp-label{font-weight:700;color:#445066}.sp-colon{color:#8993a5;font-weight:700}.sp-value{font-weight:600;color:#263246}.sp-divider{border-top:1px solid #e5e8ef;margin:0}.sp-quick{padding:14px 24px}.sp-quick-title{font-weight:800;margin:0 0 10px;color:#39455d}.sp-quick-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.sp-quick-btn{border:1px solid #dfe4ec;background:#fff;border-radius:11px;padding:11px;font-weight:700;color:#303b52;font-size:14px;cursor:pointer}.sp-actions{padding:8px 24px 22px;display:grid;gap:10px}.sp-action{border-radius:11px;padding:12px;font-size:15px;font-weight:800;cursor:pointer;background:#fff}.sp-edit{border:1.5px solid #4f55a6;color:#30377d}.sp-delete{border:1.5px solid #df6670;color:#b93d48}.sp-back-row{margin-bottom:12px}.sp-back-row .back-btn{background:#eef1f8}.student-photo-input{grid-column:1/-1}
+.back-row{display:flex;align-items:center;gap:8px;margin-bottom:14px}
+.back-btn{border:0;border-radius:10px;background:#eef1f8;color:#43506c;padding:9px 13px;font-weight:700}
+.feature-back{margin-bottom:14px}
+.feature-back .back-btn{font-size:14px;box-shadow:0 2px 7px rgba(45,55,100,.08)}
+
+/* Fees Management screen — matches the supplied reference structure */
+.fee-screen{max-width:920px;margin:0 auto;padding-bottom:30px}
+.fee-topbar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}
+.fee-topbar h2{margin:0;color:#29345f;font-size:22px}
+.fee-add{padding:11px 16px;border:1px solid #4a4fb5;background:#fff;border-radius:11px;color:#293b82;font-weight:800;cursor:pointer}
+.fee-search{position:relative;margin-bottom:14px}
+.fee-search input{width:100%;box-sizing:border-box;padding:13px 15px 13px 43px;border:1.5px solid #9eb5a4;border-radius:12px;background:#fff;font-size:15px;outline:none}
+.fee-search .search-icon{position:absolute;left:14px;top:10px;font-size:22px}
+.fee-list{display:grid;gap:12px}
+.fee-student-card{position:relative;border:1.5px solid #d8d5ca;border-radius:14px;padding:16px 42px 16px 18px;background:#fff;box-shadow:0 3px 9px rgba(50,60,80,.04)}
+.fee-student-card.fee-paid{border-color:#cfded1}
+.fee-student-card.fee-due{border-color:#d7cfe9}
+.fee-student-name{display:flex;align-items:center;gap:10px;color:#293c8c;font-size:18px;font-weight:800;margin-bottom:9px}
+.fee-avatar{font-size:27px}
+.fee-line{font-size:15px;margin:7px 0;color:#27303c}
+.fee-line strong{font-weight:700}
+.fee-green{color:#15834c;font-weight:800}
+.fee-red{color:#c63c3c;font-weight:800}
+.fee-more{position:absolute;right:11px;top:14px;border:0;background:transparent;font-size:27px;line-height:1;cursor:pointer;color:#222}
+.fee-payment-screen{max-width:650px;margin:0 auto;padding-bottom:35px}
+.fee-payment-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.fee-payment-top h2{margin:0;color:#29345f;font-size:21px}
+.fee-back{border:0;background:transparent;font-size:28px;color:#293c8c;cursor:pointer}
+.fee-receipt-icon{font-size:26px}
+.fee-form-card{border:1.5px solid #d8d5ca;border-radius:14px;overflow:hidden;background:#fff}
+.fee-form-row{display:grid;grid-template-columns:34px 1fr 20px 1.1fr;align-items:center;gap:6px;padding:12px 13px;border-bottom:1px solid #dedbd2;font-size:14px}
+.fee-form-row:last-child{border-bottom:0}
+.fee-form-row .fi{font-size:20px}
+.fee-form-row .fl{font-weight:600;color:#2e3540}
+.fee-form-row .colon{text-align:center}
+.fee-form-row input,.fee-form-row select{width:100%;box-sizing:border-box;border:0;outline:none;background:transparent;font-size:14px;padding:4px}
+.fee-amount{font-weight:800}
+.fee-remaining{color:#16824e;font-weight:800}
+.fee-mode{grid-template-columns:34px 1fr 20px 1.1fr}
+.fee-modes{grid-column:4;display:flex;gap:16px;flex-wrap:wrap}
+.fee-modes label{display:flex;align-items:center;gap:5px;white-space:nowrap}
+.fee-modes input{width:auto}
+.fee-save{display:block;width:min(310px,90%);margin:22px auto 12px;padding:13px;border:1.5px solid #5c8460;border-radius:12px;background:#fff;color:#315b3a;font-weight:800;font-size:16px;cursor:pointer}
+.fee-generate{display:block;width:min(310px,90%);margin:0 auto;padding:12px;border:1.5px solid #4a4fb5;border-radius:12px;background:#fff;color:#293c8c;font-weight:800;font-size:15px;cursor:pointer}
+@media(max-width:600px){
+ .fee-topbar{align-items:stretch;flex-direction:column}
+ .fee-add{width:fit-content}
+ .fee-form-row{grid-template-columns:28px 1fr 14px 1.2fr;font-size:13px}
+ .fee-form-row .fi{font-size:18px}
+ .fee-modes{gap:10px}
+}
+
+
+/* Homework screen - reference layout */
+.homework-page{max-width:760px;margin:0 auto}
+.homework-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.homework-head h2{margin:0;font-size:22px}
+.homework-form{padding:16px}
+.hw-field{display:grid;grid-template-columns:42% 58%;align-items:center;border-bottom:1px solid #e7e7e7;padding:10px 0;gap:8px}
+.hw-field:last-of-type{border-bottom:0}
+.hw-label{font-weight:700;color:#37415a;display:flex;align-items:center;gap:8px}
+.hw-label .hw-icon{font-size:20px}
+.hw-field input,.hw-field select,.hw-field textarea{width:100%;box-sizing:border-box}
+.hw-field textarea{min-height:78px;resize:vertical}
+.hw-publish{margin-top:14px}
+.hw-recent-title{margin:18px 2px 10px;font-size:18px}
+.hw-card{position:relative;padding:13px 44px 13px 15px;margin-bottom:10px;border:1px solid #ddd;border-radius:12px;background:#fff}
+.hw-card .hw-title{font-weight:800;font-size:15px}
+.hw-card .hw-meta{margin-top:4px;font-size:13px;color:#5f6677}
+.hw-card .hw-desc{margin-top:5px;color:#4e5668;font-size:13px;white-space:pre-wrap}
+.hw-card .hw-menu{position:absolute;right:10px;top:12px;border:0;background:transparent;font-size:22px;cursor:pointer;color:#3c2b78}
+.hw-attach{display:flex;align-items:center;gap:8px}
+.hw-attach input[type=file]{padding:7px}
+.hw-empty{padding:20px;text-align:center;color:#777}
+@media(max-width:650px){
+  .homework-page{max-width:none}
+  .hw-field{grid-template-columns:1fr;gap:5px}
+  .homework-form{padding:12px}
+}
+
+
+/* Student Homework — reference-style layout */
+.student-homework-page{max-width:760px;margin:0 auto;padding:0 2px 30px;color:#292d38}
+.shw-head{display:grid;grid-template-columns:42px 1fr 42px;align-items:center;gap:8px;margin-bottom:8px}
+.shw-back,.shw-notify,.shw-more{width:42px;height:42px;border:1px solid #d7dbe4;background:#fff;border-radius:12px;color:#27335c;font-size:27px;display:grid;place-items:center;line-height:1}
+.shw-head h2{margin:0;text-align:center;color:#263464;font-size:24px;font-weight:800}
+.shw-tabs{display:grid;grid-template-columns:1fr 1fr;position:relative;border-bottom:1px solid #d9dce3;margin:2px 8px 14px}
+.shw-tab{border:0;background:transparent;padding:10px 8px 11px;font-size:17px;color:#2d3038;position:relative}
+.shw-tab.active{color:#283d8d;font-weight:800}
+.shw-tab.active:after{content:"";position:absolute;left:18%;right:18%;bottom:-1px;height:2px;background:#283d8d}
+.shw-list{display:grid;gap:10px}
+.shw-card{position:relative;border:1.5px solid #c8c8ce;border-radius:11px;background:#fff;padding:13px 48px 12px 58px;min-height:106px;cursor:pointer;box-shadow:0 2px 7px rgba(45,50,70,.035)}
+.shw-card:hover{border-color:#8f8fb6}
+.shw-book{position:absolute;left:14px;top:16px;font-size:29px}
+.shw-card-title{font-size:18px;color:#263d8e;font-weight:800;margin-bottom:5px}
+.shw-card-desc{font-size:15px;line-height:1.45;color:#242832;margin-bottom:7px}
+.shw-due{font-size:14px;color:#313742;display:flex;align-items:center;gap:7px}
+.shw-due .late{color:#c83c3c;font-weight:800}
+.shw-arrow{position:absolute;right:14px;top:44%;font-size:30px;color:#222}
+.shw-empty{border:1.5px dashed #cfd3dd;border-radius:12px;padding:30px 15px;text-align:center;color:#7e8798;background:#fff}
+.shw-completed-badge{position:absolute;right:12px;top:12px;color:#16824e;font-size:13px;font-weight:800}
+.shw-detail{max-width:760px;margin:0 auto;padding:0 2px 30px}
+.shw-detail-head{display:grid;grid-template-columns:42px 1fr 42px;align-items:center;gap:8px;margin-bottom:12px}
+.shw-detail-head h2{margin:0;text-align:center;color:#263464;font-size:22px}
+.shw-detail-back,.shw-detail-more{width:42px;height:42px;border:1px solid #d7dbe4;background:#fff;border-radius:12px;color:#27335c;font-size:27px;display:grid;place-items:center;line-height:1}
+.shw-detail-top{display:grid;grid-template-columns:46px 1fr;gap:12px;align-items:start;margin:5px 6px 15px}
+.shw-detail-book{font-size:35px}
+.shw-detail-subject{font-size:18px;color:#2c418d;font-weight:800}
+.shw-detail-title{font-size:16px;color:#272b35;margin-top:3px}
+.shw-detail-block{border-bottom:1px solid #cfd2d8;padding:10px 6px}
+.shw-detail-label{display:flex;align-items:center;gap:9px;color:#293d8c;font-size:16px;font-weight:700;margin-bottom:7px}
+.shw-detail-label span:first-child{font-size:22px}
+.shw-detail-text{font-size:15px;line-height:1.55;color:#30343d;white-space:pre-wrap}
+.shw-file{display:flex;align-items:center;gap:10px;border:1px solid #c8cbd4;border-radius:8px;padding:9px 11px;background:#fff;width:fit-content;max-width:100%;cursor:pointer}
+.shw-file-icon{font-size:23px}
+.shw-file-name{font-size:14px;color:#333a46;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.shw-submit{display:block;width:min(360px,92%);margin:18px auto 0;padding:12px 16px;border:1.5px solid #a44c4c;border-radius:9px;background:#fff;color:#9b3e3e;font-size:16px;font-weight:800}
+.shw-submitted{display:block;text-align:center;margin-top:10px;color:#16824e;font-weight:800}
+@media(max-width:600px){.student-homework-page,.shw-detail{padding-bottom:24px}.shw-head h2{font-size:21px}.shw-card{padding-left:54px;min-height:100px}.shw-card-title{font-size:16px}.shw-card-desc{font-size:14px}.shw-detail-head h2{font-size:20px}}
+
+
+/* Student Notice Board — reference layout */
+.student-notice-page{max-width:760px;margin:0 auto;padding:0 2px 30px;color:#292d38}
+.snb-head{display:grid;grid-template-columns:42px 1fr 42px;align-items:center;gap:8px;margin-bottom:12px}
+.snb-back,.snb-notify{width:42px;height:42px;border:1px solid #d7dbe4;background:#fff;border-radius:12px;color:#27335c;font-size:27px;display:grid;place-items:center;line-height:1}
+.snb-head h2{margin:0;text-align:center;color:#263464;font-size:24px;font-weight:800}
+.snb-list{display:grid;gap:10px}
+.snb-card{position:relative;border:1.5px solid #c8c8ce;border-radius:11px;background:#fff;padding:13px 48px 12px 58px;min-height:102px;cursor:pointer;box-shadow:0 2px 7px rgba(45,50,70,.035)}
+.snb-card:hover{border-color:#8f8fb6}
+.snb-icon{position:absolute;left:13px;top:16px;font-size:30px}
+.snb-title{font-size:18px;color:#263d8e;font-weight:800;margin-bottom:5px;line-height:1.25}
+.snb-desc{font-size:15px;line-height:1.45;color:#242832;margin-bottom:8px}
+.snb-date{font-size:14px;color:#313742;display:flex;align-items:center;gap:7px}
+.snb-arrow{position:absolute;right:14px;top:42%;font-size:30px;color:#222}
+.snb-empty{border:1.5px dashed #cfd3dd;border-radius:12px;padding:30px 15px;text-align:center;color:#7e8798;background:#fff}
+.snb-detail{max-width:760px;margin:0 auto;padding:0 2px 30px}
+.snb-detail-head{display:grid;grid-template-columns:42px 1fr 42px;align-items:center;gap:8px;margin-bottom:13px}
+.snb-detail-head h2{margin:0;text-align:center;color:#263464;font-size:22px}
+.snb-detail-back,.snb-detail-more{width:42px;height:42px;border:1px solid #d7dbe4;background:#fff;border-radius:12px;color:#27335c;font-size:27px;display:grid;place-items:center;line-height:1}
+.snb-detail-icon{font-size:38px;margin:6px 7px 2px}
+.snb-detail-title{margin:0 7px 6px;color:#263d8e;font-size:21px;font-weight:800}
+.snb-detail-date{margin:0 7px 15px;color:#555d6b;font-size:14px}
+.snb-detail-message{border-top:1px solid #cfd2d8;padding:15px 7px 4px;font-size:16px;line-height:1.65;color:#30343d;white-space:pre-wrap}
+@media(max-width:600px){
+ .student-notice-page,.snb-detail{padding-bottom:24px}
+ .snb-head h2{font-size:21px}
+ .snb-card{padding-left:54px;min-height:98px}
+ .snb-title{font-size:16px}.snb-desc{font-size:14px}
+ .snb-detail-head h2{font-size:20px}
+ .snb-detail-title{font-size:19px}
+}
+
+/* Notice screen - reference layout */
+.notice-page{max-width:760px;margin:0 auto}
+.notice-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.notice-head h2{margin:0;font-size:22px}
+.notice-form{padding:16px}
+.notice-field{display:grid;grid-template-columns:42% 58%;align-items:center;border-bottom:1px solid #e7e7e7;padding:10px 0;gap:8px}
+.notice-field:last-of-type{border-bottom:0}
+.notice-label{font-weight:700;color:#37415a;display:flex;align-items:center;gap:8px}
+.notice-icon{font-size:20px}
+.notice-targets{display:flex;flex-direction:column;gap:9px}
+.notice-target{display:grid;grid-template-columns:28px 1fr auto;align-items:center;gap:7px}
+.notice-target input[type=checkbox]{width:18px;height:18px}
+.notice-target select{min-width:100px}
+.notice-publish{margin-top:14px}
+.notice-recent-title{margin:18px 2px 10px;font-size:18px}
+.notice-card{position:relative;padding:13px 44px 13px 15px;margin-bottom:10px;border:1px solid #ddd;border-radius:12px;background:#fff}
+.notice-card .notice-title{font-weight:800;font-size:15px}
+.notice-card .notice-meta{margin-top:4px;font-size:13px;color:#5f6677}
+.notice-card .notice-desc{margin-top:5px;color:#4e5668;font-size:13px;white-space:pre-wrap}
+.notice-card .notice-menu{position:absolute;right:10px;top:12px;border:0;background:transparent;font-size:22px;cursor:pointer;color:#3c2b78}
+.notice-empty{padding:20px;text-align:center;color:#777}
+@media(max-width:650px){
+ .notice-page{max-width:none}
+ .notice-field{grid-template-columns:1fr;gap:5px}
+ .notice-form{padding:12px}
+ .notice-target{grid-template-columns:28px 1fr auto}
+}
+
+/* Reports screen - reference layout */
+.reports-page{max-width:760px;margin:0 auto}
+.reports-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+.reports-head h2{margin:0;font-size:22px}
+.reports-subtitle{margin:-7px 0 16px;color:#667085}
+.report-card{position:relative;padding:16px 18px;margin-bottom:12px;border:1.5px solid #d8d8d8;border-radius:12px;background:#fff}
+.report-card.students{border-color:#9ab7ee}
+.report-card.attendance{border-color:#b7c9ad}
+.report-card.fees{border-color:#e2c47e}
+.report-card.homework{border-color:#b9a9df}
+.report-card .rc-head{display:flex;align-items:center;justify-content:space-between;font-weight:800;font-size:17px;margin-bottom:9px}
+.report-card .rc-left{display:flex;align-items:center;gap:9px}
+.report-card .rc-icon{font-size:23px}
+.report-card .rc-value{font-weight:800}
+.report-card ul{margin:0;padding-left:26px}
+.report-card li{padding:3px 0;color:#303846}
+.report-card .danger-text{color:#c0392b}
+.report-card .ok-text{color:#16824e}
+.report-actions{display:grid;grid-template-columns:1fr;gap:8px;margin-top:14px}
+.report-action{width:100%;display:flex;justify-content:space-between;align-items:center;text-align:left;border:1px solid #cfd4df;background:#fff;border-radius:10px;padding:11px 14px;font-weight:700;color:#303b64;cursor:pointer}
+.report-action:hover{background:#f7f8fb}
+.report-action .arrow{font-size:20px}
+.report-detail{max-width:760px;margin:0 auto}
+.report-detail .card{margin-bottom:12px}
+.report-detail h3{margin-top:0}
+.report-kpis{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.report-kpi{padding:14px;border:1px solid #ddd;border-radius:10px;background:#fff}
+.report-kpi b{display:block;font-size:20px;margin-top:4px}
+@media(max-width:600px){
+ .report-kpis{grid-template-columns:1fr}
+ .report-card{padding:14px}
+}
+
+/* Student dashboard - reference layout */
+.student-dashboard{max-width:760px;margin:0 auto}
+.sd-welcome{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;border:1.5px solid #d9bd70;background:#fffdf3;border-radius:12px;margin-bottom:12px}
+.sd-hello{font-size:20px;font-weight:800;color:#293354}
+.sd-class{margin-top:5px;color:#3f4656;font-weight:600}
+.sd-photo{width:68px;height:68px;border-radius:50%;object-fit:cover;object-position:center;border:2px solid #d8d8d8;background:#fff}
+.sd-photo-fallback{width:68px;height:68px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#eef2f7;font-size:40px;border:2px solid #d8d8d8}
+.sd-notification{display:flex;align-items:center;gap:8px;font-weight:700;color:#3b4360;padding:8px 4px 12px;font-size:16px}
+.sd-cards{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.sd-card{min-height:126px;padding:14px 12px;border:1.5px solid #cfd4df;border-radius:12px;background:#fff;text-align:center;cursor:pointer;transition:.15s}
+.sd-card:hover{transform:translateY(-1px)}
+.sd-card.att{border-color:#8fa9d9}.sd-card.fee{border-color:#b8c8a8}.sd-card.hw{border-color:#aa9bd2}.sd-card.notice{border-color:#d9a2a2}
+.sd-card-icon{font-size:34px;line-height:1;margin-bottom:8px}
+.sd-card-title{font-size:17px;font-weight:800;color:#263464}
+.sd-card-value{margin-top:6px;color:#303846;font-weight:600}
+.sd-card-value.due{color:#c23d3d}
+.sd-links{display:flex;flex-direction:column;gap:8px}
+.sd-link{display:flex;align-items:center;justify-content:space-between;width:100%;box-sizing:border-box;padding:12px 14px;border:1px solid #d1d5df;border-radius:10px;background:#fff;color:#303b64;font-weight:700;cursor:pointer;text-align:left}
+.sd-link .arrow{font-size:22px}
+.sd-link:hover{background:#f7f8fb}
+@media(max-width:600px){
+ .sd-welcome{padding:12px}
+ .sd-hello{font-size:18px}
+ .sd-photo,.sd-photo-fallback{width:58px;height:58px}
+ .sd-cards{gap:8px}
+ .sd-card{min-height:116px;padding:12px 8px}
+}
+
+/* Student Profile — reference image structure */
+.student-profile-reference{width:min(430px,100%);margin:0 auto;padding:0 0 28px}
+.spr-phone{background:#fff;border:2px solid #30333a;border-radius:30px;overflow:hidden;box-shadow:0 4px 12px rgba(20,25,35,.12)}
+.spr-topbar{height:66px;display:grid;grid-template-columns:42px 1fr 42px;align-items:center;border-bottom:1px solid #d9dce2;padding:0 10px}
+.spr-topbar button{width:40px;height:40px;border:0;background:transparent;color:#293c8c;font-size:28px;cursor:pointer;border-radius:10px}
+.spr-topbar button:hover{background:#f1f3fb}
+.spr-title{text-align:center;color:#293c8c;font-size:22px;font-weight:800}
+.spr-hero{display:flex;align-items:center;gap:18px;padding:18px 22px 16px}
+.spr-photo{width:86px;height:86px;flex:none;border-radius:50%;object-fit:cover;object-position:center;background:#edf3f9;border:2px solid #293c8c}
+.spr-photo-fallback{width:86px;height:86px;flex:none;border-radius:50%;display:grid;place-items:center;background:#edf3f9;border:2px solid #293c8c;font-size:48px}
+.spr-name{margin:0;color:#242832;font-size:21px;font-weight:500}
+.spr-section-title{color:#293c8c;font-size:18px;font-weight:800;padding:4px 18px 7px}
+.spr-details{border-top:1px solid #cfd2d8}
+.spr-row{min-height:52px;display:grid;grid-template-columns:38px 1fr 18px 1.05fr;align-items:center;gap:4px;padding:7px 14px;border-bottom:1px solid #cfd2d8;font-size:14px}
+.spr-row:last-child{border-bottom:0}
+.spr-icon{font-size:21px;text-align:center}
+.spr-label{color:#303640;font-weight:500}
+.spr-colon{text-align:center;color:#454b57;font-weight:700}
+.spr-value{color:#30343d;font-weight:500;overflow-wrap:anywhere}
+.spr-actions{padding:16px 18px 20px}
+.spr-password{width:min(230px,100%);display:block;margin:0 auto;padding:10px 14px;border:1.5px solid #293c8c;border-radius:9px;background:#fff;color:#293c8c;font-size:16px;font-weight:700;cursor:pointer}
+.spr-password:hover{background:#f5f6ff}
+@media(max-width:600px){
+ .student-profile-reference{padding:0 2px 24px}
+ .spr-phone{border-radius:25px}
+ .spr-hero{padding:16px 18px 14px;gap:14px}
+ .spr-photo,.spr-photo-fallback{width:78px;height:78px}
+ .spr-photo-fallback{font-size:43px}
+ .spr-name{font-size:19px}
+ .spr-row{grid-template-columns:34px 1fr 14px 1fr;font-size:13px;padding:7px 10px}
+ .spr-icon{font-size:19px}
+}
+
+
+.hw-download-btn{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:7px;
+  margin-top:10px;
+  padding:9px 13px;
+  border:1.5px solid #293c8c;
+  border-radius:9px;
+  background:#fff;
+  color:#293c8c;
+  font-weight:700;
+  cursor:pointer;
+}
+.hw-download-btn:hover{background:#f3f5ff}
+.hw-attachment-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+
+
+.hw-attachment-preview{margin-top:10px;border:1px solid #d7dbe5;border-radius:12px;background:#f7f8fb;overflow:hidden}
+.hw-image-preview{display:block;width:100%;max-height:430px;object-fit:contain;background:#fff}
+.hw-pdf-preview{display:block;width:100%;height:430px;border:0;background:#fff}
+.hw-file-preview-note{padding:18px;text-align:center;color:#5b6270;font-size:14px}
+.hw-download-btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;margin-top:10px;padding:9px 13px;border:1.5px solid #293c8c;border-radius:9px;background:#fff;color:#293c8c;font-weight:700;cursor:pointer}
+.hw-download-btn:hover{background:#f3f5ff}
+.hw-attachment-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+
+
+/* Multi-teacher registration */
+.teacher-auth-card{max-width:520px;margin:24px auto}
+.teacher-auth-card .auth-switch{display:flex;gap:8px;margin-bottom:16px}
+.teacher-auth-card .auth-switch .btn{flex:1}
+.teacher-id-box{padding:12px;border:1px dashed #293c8c;border-radius:10px;background:#f5f7ff;margin:12px 0;font-weight:700;color:#293c8c}
+.teacher-id-box span{font-size:18px}
+
+
+.firebase-status{
+  margin:10px 0;padding:10px 12px;border-radius:9px;
+  font-size:13px;border:1px solid #ddd;background:#fafafa;
+}
+.firebase-status.ok{border-color:#b8dfc2;background:#f1fbf3;color:#17652a}
+.firebase-status.err{border-color:#f0b7b7;background:#fff4f4;color:#9b1c1c}
+.firebase-error{
+  margin-top:10px;padding:10px;border-radius:8px;background:#fff4f4;
+  color:#9b1c1c;font-size:13px;display:none;white-space:pre-wrap;
+}
+
+</style>
+</head>
+<body>
+
+<div id="splashScreen" aria-label="Splash Screen"><div class="splash-inner"><div id="splashLogo" class="splash-logo">🎓</div><div id="splashName" class="splash-name">COACHING APP</div><div class="splash-coaching">COACHING CLASSES</div><div class="splash-tagline">Learn · Grow · Succeed</div><div class="splash-powered">Powered by Vikash Maurya</div></div></div>
+<div id="auth" class="hidden"><div class="card authbox">
+<div id="loginLogo" class="auth-main-logo">🎓</div><div class="auth-welcome">Welcome to</div><div id="loginBrand" class="auth-coach-name">[COACHING NAME]</div>
+<div id="loginChooser"><div class="login-choice"><button type="button" class="teacher-choice" onclick="chooseLogin('teacher')">👤 &nbsp;Teacher Login</button><button type="button" class="student-choice" onclick="chooseLogin('student')">👤 &nbsp;Student Login</button></div><div class="auth-or"><span>or</span></div><button type="button" class="forgot-link" onclick="forgotPassword('teacher')">Forgot Password?</button><div class="auth-tools"><button type="button" class="auth-branding-toggle" onclick="toggleBrandingPanel()">⚙️ Coaching Branding</button></div></div>
+<div id="teacherLogin" class="login-panel teacher-panel hidden"><div class="panel-head"><button type="button" class="panel-back" onclick="backToLoginChooser()">←</button><div class="panel-title">Teacher Login</div></div><div class="auth-field"><label>Mobile / Teacher ID</label><div class="input-shell"><span class="field-icon">👤</span><input id="tlEmail" type="text" placeholder="Mobile / Teacher ID" autocomplete="username"></div></div><div class="auth-field"><label>Password</label><div class="input-shell"><span class="field-icon">🔒</span><input id="tlPass" type="password" placeholder="Password" autocomplete="current-password"><button type="button" class="password-toggle" onclick="togglePassword('tlPass',this)">👁️</button></div></div><button class="login-submit teacher-submit" onclick="teacherLogin()">Login</button><div class="auth-secondary"><button type="button" onclick="forgotPassword('teacher')">Forgot Password?</button><span>•</span><button type="button" onclick="showRegister()">Create Teacher ID</button></div></div>
+<div id="teacherRegister" class="hidden"><div class="login-panel teacher-panel"><div class="panel-head"><button type="button" class="panel-back" onclick="backToLoginChooser()">←</button><div class="panel-title">Create Teacher Account</div></div><div class="auth-field"><label>Teacher Name</label><div class="input-shell"><span class="field-icon">👤</span><input id="rName" placeholder="Full name"></div></div><div class="auth-field"><label>Coaching Name *</label><div class="input-shell"><span class="field-icon">🏫</span><input id="rCoach" placeholder="Apni coaching ka naam"></div></div><div class="auth-field"><label>Coaching Logo</label><input id="rLogo" type="file" accept="image/*" onchange="previewLogo(this)"></div><div id="logoPreview" class="logo-preview hidden"><img id="logoPreviewImg"><span>Logo Preview</span></div><div class="auth-field"><label>Email</label><div class="input-shell"><span class="field-icon">✉️</span><input id="rEmail" type="email"></div></div><div class="auth-field"><label>Password</label><div class="input-shell"><span class="field-icon">🔒</span><input id="rPass" type="password" placeholder="Minimum 6 characters"><button type="button" class="password-toggle" onclick="togglePassword('rPass',this)">👁️</button></div></div><button class="login-submit teacher-submit" onclick="registerTeacher()">Create Teacher Account</button><div class="auth-secondary"><button type="button" onclick="showLogin()">Already registered? Login</button></div></div></div>
+<div id="studentLogin" class="login-panel student-panel hidden"><div class="panel-head"><button type="button" class="panel-back" onclick="backToLoginChooser()">←</button><div class="panel-title">Student Login</div></div><div class="auth-field"><label>Student ID / Mobile</label><div class="input-shell"><span class="field-icon">👤</span><input id="slId" placeholder="Student ID / Mobile" autocomplete="username"></div></div><div class="auth-field"><label>Password</label><div class="input-shell"><span class="field-icon">🔒</span><input id="slPass" type="password" placeholder="Password" autocomplete="current-password"><button type="button" class="password-toggle" onclick="togglePassword('slPass',this)">👁️</button></div></div><button class="login-submit student-submit" onclick="studentLogin()">Login</button><div class="auth-secondary"><button type="button" onclick="forgotPassword('student')">Forgot Password?</button></div></div>
+<div id="brandingPanel" class="card" style="background:#fafafa"><h3 style="margin-top:0">🏫 Coaching Branding</h3><div class="field"><label>Coaching Name</label><input id="loginCoachName" placeholder="Jaise: Sargam Coaching Classes" oninput="updateLoginBrand()"></div><div class="field"><label>Coaching Logo</label><input id="loginCoachLogo" type="file" accept="image/*" onchange="updateLoginLogo(this)"></div><div id="loginLogoPreview" class="logo-preview hidden"><img id="loginLogoPreviewImg"><span>Logo Preview</span></div><button class="btn primary full" onclick="saveLoginBranding();toggleBrandingPanel(false)">💾 Save Coaching Branding</button></div>
+</div></div>
+
+<div id="teacherApp" class="hidden">
+<aside class="side"><div class="sidebrand"><span id="teacherLogo">🎓</span><div><b id="coachTitle">My Coaching</b><br><small class="muted">TEACHER PANEL</small></div></div>
+<div class="nav" id="teacherNav"><button onclick="tPage('dashboard');closeMenuAfterNav()">🏠 Dashboard</button><button onclick="tPage('students');closeMenuAfterNav()">👨‍🎓 Students</button><button onclick="tPage('attendance');closeMenuAfterNav()">✅ Attendance</button><button onclick="tPage('fees');closeMenuAfterNav()">💰 Fees</button><button onclick="tPage('homework',false);closeMenuAfterNav()">📚 Homework</button><button onclick="tPage('notices',false);closeMenuAfterNav()">📢 Notices</button><button onclick="tPage('reports');closeMenuAfterNav()">📊 Reports</button><button onclick="logout()">🚪 Logout</button></div></aside>
+<main class="main"><div class="top"><div><button class="btn soft mobile" onclick="openMobileMenu('teacherApp')">☰</button><h1 id="tTitle" style="display:inline;margin-left:8px">Dashboard</h1></div><div class="user">👨‍🏫</div></div><div id="tContent"></div></main></div>
+
+<div id="studentApp" class="hidden">
+<aside class="side"><div class="sidebrand"><span id="studentLogo">🎓</span><div><b id="sCoachTitle">My Coaching</b><br><small class="muted">STUDENT PANEL</small></div></div>
+<div class="nav"><button onclick="sPage('dashboard');closeMenuAfterNav()">🏠 Dashboard</button><button onclick="sPage('attendance');closeMenuAfterNav()">✅ My Attendance</button><button onclick="sPage('fees');closeMenuAfterNav()">💰 My Fees</button><button onclick="sPage('homework');closeMenuAfterNav()">📚 My Homework</button><button onclick="sPage('notices');closeMenuAfterNav()">📢 Notices</button><button onclick="sPage('profile');closeMenuAfterNav()">👤 Profile</button><button onclick="logout()">🚪 Logout</button></div></aside>
+<main class="main"><div class="top"><div><button class="btn soft mobile" onclick="openMobileMenu('studentApp')">☰</button><h1 id="sTitle" style="display:inline;margin-left:8px">Dashboard</h1></div><div class="user">👨‍🎓</div></div><div id="sContent"></div></main></div>
+
+<div id="modal" class="modal"><div class="modalbox"><div class="modalhead"><h3 id="modalTitle">Form</h3><button class="close" onclick="closeModal()">×</button></div><div id="modalBody"></div></div></div>
+<div id="menuOverlay" class="menu-overlay" onclick="closeMobileMenu()"></div><div id="toast" class="toast"></div>
+
+
+<!-- Firebase: Teacher Authentication + Cloud Firestore + Storage -->
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-storage-compat.js"></script>
+<script>
+const firebaseConfig = {
+  apiKey: "AIzaSyB06QcSWW3zTUQHCZttPiLnSZFp4llRTrc",
+  authDomain: "coaching-management-2ae02.firebaseapp.com",
+  projectId: "coaching-management-2ae02",
+  storageBucket: "coaching-management-2ae02.firebasestorage.app",
+  messagingSenderId: "44093129564",
+  appId: "1:44093129564:web:8c525b5f92e93dc455f799",
+  measurementId: "G-FNKKL0ZV8X"
+};
+
+let cloudAuth=null, cloudDB=null, cloudStorage=null, firebaseReady=false;
+try{
+  if(!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+  cloudAuth=firebase.auth();
+  cloudDB=firebase.firestore();
+  cloudStorage=firebase.storage();
+  firebaseReady=true;
+}catch(e){
+  console.error("Firebase initialization failed:",e);
+}
+</script>
+
+<script>
+const KEY='coaching_app_v2';
+const EMPTY_DB={teachers:[],students:[],attendance:[],payments:[],homework:[],notices:[]};
+let db;
+try{db=JSON.parse(localStorage.getItem(KEY)||'null');if(!db||typeof db!=='object')throw 0}
+catch(e){db={...EMPTY_DB};localStorage.removeItem(KEY)}
+Object.keys(EMPTY_DB).forEach(k=>{if(!Array.isArray(db[k]))db[k]=[]});
+let session=null;
+const $=id=>document.getElementById(id), today=()=>new Date().toISOString().slice(0,10);
+const save=()=>localStorage.setItem(KEY,JSON.stringify(db));
+const id=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const esc=s=>String(s??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[m]));
+function toast(x){let t=$('toast');t.textContent=x;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2400)}
+function updateLoginBrand(){
+ const n=$('loginCoachName').value.trim();
+ $('loginBrand').textContent=n||'Coaching App';
+}
+function updateLoginLogo(input){
+ const f=input.files&&input.files[0]; if(!f)return;
+ readImage(f,data=>{
+   $('loginLogoPreviewImg').src=data;
+   $('loginLogoPreview').classList.remove('hidden');
+   $('loginLogoPreview').dataset.data=data;
+   $('loginLogo').innerHTML='';
+   const im=document.createElement('img');im.src=data;im.alt='Logo';im.className='login-logo-shape';$('loginLogo').appendChild(im);
+ });
+}
+function saveLoginBranding(){
+ const name=$('loginCoachName').value.trim()||'Coaching App';
+ const logo=$('loginLogoPreview').dataset.data||'';
+ localStorage.setItem('coaching_login_brand',JSON.stringify({name,logo}));
+ $('loginBrand').textContent=name;
+ $('splashName').textContent=name;
+ $('loginLogo').innerHTML='';
+ if(logo){const im=document.createElement('img');im.src=logo;im.alt='Logo';im.className='login-logo-shape';$('loginLogo').appendChild(im);$('splashLogo').innerHTML='';const sm=document.createElement('img');sm.src=logo;sm.alt='Logo';$('splashLogo').appendChild(sm)}else {$('loginLogo').textContent='🎓';$('splashLogo').textContent='🎓';}
+ toast('Coaching branding save ho gaya');
+}
+function loadLoginBranding(){
+ try{const b=JSON.parse(localStorage.getItem('coaching_login_brand')||'null')||{};const name=b.name||'Coaching App';$('loginCoachName').value=b.name||'';$('loginBrand').textContent=name;$('splashName').textContent=name;if(b.logo){$('loginLogo').innerHTML='';const im=document.createElement('img');im.src=b.logo;im.alt='Logo';$('loginLogo').appendChild(im);$('splashLogo').innerHTML='';const sm=document.createElement('img');sm.src=b.logo;sm.alt='Logo';$('splashLogo').appendChild(sm);$('loginLogoPreviewImg').src=b.logo;$('loginLogoPreview').classList.remove('hidden');$('loginLogoPreview').dataset.data=b.logo;}}catch(e){}
+}
+function switchRole(r){backToLoginChooser()}
+function chooseLogin(r){$('loginChooser').classList.add('hidden');$('teacherRegister').classList.add('hidden');$('teacherLogin').classList.toggle('hidden',r!=='teacher');$('studentLogin').classList.toggle('hidden',r!=='student')}
+function backToLoginChooser(){$('loginChooser').classList.remove('hidden');$('teacherLogin').classList.add('hidden');$('teacherRegister').classList.add('hidden');$('studentLogin').classList.add('hidden')}
+function toggleBrandingPanel(force){const p=$('brandingPanel');if(force===false){p.classList.remove('open');return}p.classList.toggle('open')}
+function showRegister(){$('loginChooser').classList.add('hidden');$('teacherLogin').classList.add('hidden');$('studentLogin').classList.add('hidden');$('teacherRegister').classList.remove('hidden')}
+function showLogin(){backToLoginChooser()}
+function forgotPassword(role){if(role==='student')return toast('Student password reset ke liye teacher se contact karein');const value=prompt('Teacher ID / Email enter kijiye:');if(!value)return;const v=value.trim();const local=db.teachers.find(x=>String(x.id||'').toUpperCase()===v.toUpperCase()||String(x.email||'').toLowerCase()===v.toLowerCase()||String(x.mobile||'')===v);const email=local?.email||teacherEmailFromId(v);if(typeof cloudAuth!=='undefined'&&cloudAuth&&firebaseReady){cloudAuth.sendPasswordResetEmail(email).then(()=>toast('Password reset link email par bhej diya gaya')).catch(()=>toast('Password reset email nahi bheja ja saka'))}else toast('Teacher password reset ke liye email/administrator se contact karein')}
+function showRegister(){$('teacherLogin').classList.add('hidden');$('teacherRegister').classList.remove('hidden')}
+function showLogin(){$('teacherRegister').classList.add('hidden');$('teacherLogin').classList.remove('hidden')}
+function togglePassword(i,b){let x=$(i);x.type=x.type==='password'?'text':'password';b.textContent=x.type==='password'?'👁️':'🙈'}
+function previewLogo(input){let f=input.files[0];if(!f)return;readImage(f,data=>{$('logoPreviewImg').src=data;$('logoPreview').classList.remove('hidden')})}
+function openModal(t,b){$('modalTitle').textContent=t;$('modalBody').innerHTML=b;$('modal').classList.add('open')}
+function closeModal(){$('modal').classList.remove('open')}
+function applyBranding(){
+ let n=session.coach||'My Coaching';
+ $('coachTitle').textContent=n;$('sCoachTitle').textContent=n;
+ ['teacherLogo','studentLogo'].forEach(x=>{
+   const el=$(x);
+   if(session.logo){el.innerHTML='';const im=document.createElement('img');im.src=session.logo;im.alt='Logo';im.className='brand-logo-shape';el.appendChild(im)}
+   else el.textContent='🎓';
+ });
+}
+function resetDemoData(){
+ if(confirm('Is browser me Coaching App ka saved data delete karna hai?')){
+   localStorage.removeItem(KEY);
+   location.reload();
+ }
+}
+function readImage(file,done){
+ if(!file){done('');return}
+ if(!file.type.startsWith('image/')){toast('Sirf image file select karein');return}
+ if(file.size>2*1024*1024){toast('Logo 2 MB se chhota rakhein');return}
+ const r=new FileReader();
+ r.onload=e=>done(e.target.result);
+ r.onerror=()=>toast('Logo read nahi ho paya');
+ r.readAsDataURL(file);
+}
+function teacherLogin(){let q=$('tlEmail').value.trim(),p=$('tlPass').value,t=db.teachers.find(x=>(String(x.email||'').toLowerCase()===q.toLowerCase()||String(x.id||'').toUpperCase()===q.toUpperCase()||String(x.mobile||'')===q)&&x.password===p);if(!t)return toast('Mobile / Teacher ID ya password galat hai');session={type:'teacher',...t};openTeacher()}
+function registerTeacher(){
+ let name=$('rName').value.trim(),coach=$('rCoach').value.trim(),email=$('rEmail').value.trim().toLowerCase(),pass=$('rPass').value,file=$('rLogo').files[0];
+ if(!name||!coach||!email||pass.length<6)return toast('Sabhi required details bhariye');
+ if(db.teachers.some(x=>x.email===email))return toast('Email already registered');
+ const finish=logo=>{
+ let t={id:id(),name,coach,email,password:pass,logo:logo||'',created:today()};
+ db.teachers.push(t);save();session={type:'teacher',...t};
+ openTeacher()
+};
+ if(file)readImage(file,finish);else finish('')
+}
+function studentLogin(){let q=$('slId').value.trim(),sid=q.toUpperCase(),p=$('slPass').value,s=db.students.find(x=>(String(x.sid||'').toUpperCase()===sid||String(x.mobile||'')===q)&&x.password===p);if(!s)return toast('Student ID / Mobile ya password galat hai');let t=db.teachers.find(x=>x.id===s.teacherId);session={type:'student',...s,coach:t?.coach||s.coach,logo:t?.logo||''};openStudent()}
+function openTeacher(){$('auth').classList.add('hidden');$('studentApp').classList.add('hidden');$('teacherApp').classList.remove('hidden');applyBranding();const state=appRoute('teacher','dashboard');setAppRoute(state,true);tPage('dashboard',false)}
+function openStudent(){$('auth').classList.add('hidden');$('teacherApp').classList.add('hidden');$('studentApp').classList.remove('hidden');applyBranding();const state=appRoute('student','dashboard');setAppRoute(state,true);sPage('dashboard',false)}
+function logout(){closeMobileMenu();session=null;$('teacherApp').classList.add('hidden');$('studentApp').classList.add('hidden');$('auth').classList.remove('hidden');switchRole('teacher')}
+function openMobileMenu(a){document.querySelector('#'+a+' .side').classList.add('mobile-open');$('menuOverlay').classList.add('show')}
+function closeMobileMenu(){document.querySelectorAll('.side.mobile-open').forEach(x=>x.classList.remove('mobile-open'));$('menuOverlay').classList.remove('show')}
+function closeMenuAfterNav(){if(innerWidth<=850)closeMobileMenu()}
+window.addEventListener('resize',()=>{if(innerWidth>850)closeMobileMenu()})
+
+// SPA browser-history routing: Back/Forward now returns to the actual previous screen
+let historyRendering=false;
+
+function appRoute(role,page,extra={}){
+ return {app:'coaching-app',role,page,...extra};
+}
+
+function setAppRoute(state,replace=false){
+ const url='#'+state.role+'/'+state.page+(state.studentId?'/'+encodeURIComponent(state.studentId):'');
+ if(replace) history.replaceState(state,'',url);
+ else history.pushState(state,'',url);
+}
+
+function renderRoute(state){
+ if(!session || !state || state.app!=='coaching-app') return false;
+ historyRendering=true;
+ try{
+   if(state.role==='teacher'){
+     if(state.page==='studentProfile' && state.studentId){
+       renderStudentProfile(state.studentId,false);
+     }else if(state.page==='reportDetail' && state.reportType){
+       showReportDetail(state.reportType,false);
+     }else{
+       tPage(state.page||'dashboard',false);
+     }
+   }else if(state.role==='student'){
+     if(state.page==='homeworkDetail' && state.homeworkId) openHomeworkDetail(state.homeworkId,false);
+     else if(state.page==='noticeDetail' && state.noticeId) openNoticeDetail(state.noticeId,false);
+     else sPage(state.page||'dashboard',false);
+   }
+ }finally{historyRendering=false;}
+ return true;
+}
+
+window.addEventListener('popstate',e=>{
+ if(e.state && renderRoute(e.state)) return;
+ if(session){
+   const role=session.type;
+   const state=appRoute(role,'dashboard');
+   history.replaceState(state,'','#'+role+'/dashboard');
+   renderRoute(state);
+ }
+});
+
+function stat(i,l,v){return `<div class="card stat"><div class="ico">${i}</div><div><strong>${v}</strong><small>${l}</small></div></div>`}
+function row(a,b){return `<div class="item"><span>${a}</span><b>${b}</b></div>`}
+function students(){return db.students.filter(s=>s.teacherId===session.id)}
+function pageBack(){
+ if(history.state && history.state.app==='coaching-app') history.back(); else tPage('dashboard');
+}
+function sPageBack(){
+ if(history.state && history.state.app==='coaching-app') history.back(); else sPage('dashboard');
+}
+function backButton(fn='pageBack'){
+ return `<div class="back-row feature-back"><button type="button" class="back-btn" onclick="${fn}()">← Back</button></div>`;
+}
+
+function firebaseErrorText(e){
+ const code=e&&e.code?e.code:'unknown';
+ const map={
+  'auth/operation-not-allowed':'Firebase Authentication → Email/Password is not enabled.',
+  'auth/invalid-api-key':'Firebase API key is invalid.',
+  'auth/network-request-failed':'Internet connection failed.',
+  'auth/email-already-in-use':'This Teacher ID is already in use. Create again.',
+  'auth/weak-password':'Password must be at least 6 characters.',
+  'auth/invalid-credential':'Teacher ID or password is incorrect.',
+  'permission-denied':'Firestore permission denied. Check Firestore → Rules and Publish the rules.',
+  'failed-precondition':'Firestore is not configured correctly.',
+  'unavailable':'Firebase is temporarily unavailable. Try again.'
+ };
+ return (map[code]||e?.message||'Unknown Firebase error')+'\\nCode: '+code;
+}
+function showFirebaseError(e){
+ const el=$('firebaseError');
+ if(el){el.textContent=firebaseErrorText(e);el.style.display='block';}
+ console.error('Firebase:',e);
+}
+function clearFirebaseError(){
+ const el=$('firebaseError');
+ if(el){el.textContent='';el.style.display='none';}
+}
+function firebaseConnectionStatus(){
+ return `<div class="firebase-status ${firebaseReady?'ok':'err'}">
+   ${firebaseReady?'☁️ Firebase connected':'⚠️ Firebase could not initialize'}
+ </div>
+ <div id="firebaseError" class="firebase-error"></div>`;
+}
+function teacherAuthMode(mode){
+ const root=document.querySelector('#teacherAuthRoot');
+ if(!root)return;
+ root.innerHTML=(mode==='register'?teacherRegisterForm():teacherLoginForm())+firebaseConnectionStatus();
+}
+function teacherLoginForm(){
+ return `<div class="card teacher-auth-card">
+   <h2>Teacher Login</h2>
+   <div class="auth-switch">
+     <button class="btn primary" type="button" onclick="teacherAuthMode('login')">Teacher Login</button>
+     <button class="btn soft" type="button" onclick="teacherAuthMode('register')">Create Teacher ID</button>
+   </div>
+   <div class="field"><label>Teacher ID</label><input id="teacherLoginId" placeholder="e.g. TCH100001" autocomplete="username"></div>
+   <div class="field"><label>Password</label><input id="teacherLoginPassword" type="password" placeholder="Password" autocomplete="current-password"></div>
+   <button class="btn primary full" onclick="teacherDoLogin()">Login</button>
+ </div>`;
+}
+function teacherRegisterForm(){
+ return `<div class="card teacher-auth-card">
+   <h2>Create Teacher Account</h2>
+   <div class="auth-switch">
+     <button class="btn soft" type="button" onclick="teacherAuthMode('login')">Teacher Login</button>
+     <button class="btn primary" type="button" onclick="teacherAuthMode('register')">Create Teacher ID</button>
+   </div>
+   <div class="field"><label>Teacher Name</label><input id="newTeacherName" placeholder="Full name" autocomplete="name"></div>
+   <div class="field"><label>Mobile</label><input id="newTeacherMobile" placeholder="Mobile number" autocomplete="tel"></div>
+   <div class="field"><label>Password</label><input id="newTeacherPassword" type="password" placeholder="Minimum 6 characters" autocomplete="new-password"></div>
+   <button class="btn primary full" onclick="teacherRegister()">Create Teacher ID</button>
+ </div>`;
+}
+function makeTeacherId(){
+ let id;
+ do{id='TCH'+Math.floor(100000+Math.random()*900000)}
+ while(Array.isArray(db.teachers)&&db.teachers.some(t=>t.id===id));
+ return id;
+}
+function teacherEmailFromId(id){
+ return String(id).trim().toLowerCase()+'@coachingmanagement.app';
+}
+async function teacherRegister(){
+ clearFirebaseError();
+ if(!firebaseReady)return showFirebaseError({code:'unknown',message:'Firebase initialize nahi hua. Internet aur Firebase configuration check kijiye.'});
+ const name=$('newTeacherName')?.value.trim();
+ const mobile=$('newTeacherMobile')?.value.trim();
+ const password=$('newTeacherPassword')?.value||'';
+ if(!name)return toast('Teacher name required');
+ if(!mobile)return toast('Mobile number required');
+ if(password.length<6)return toast('Password minimum 6 characters ka rakhein');
+
+ const id=makeTeacherId();
+ const email=teacherEmailFromId(id);
+ try{
+   const cred=await cloudAuth.createUserWithEmailAndPassword(email,password);
+   const teacher={
+     id, uid:cred.user.uid, name, mobile,
+     createdAt:firebase.firestore.FieldValue.serverTimestamp()
+   };
+   await cloudDB.collection('teachers').doc(cred.user.uid).set(teacher);
+   if(!Array.isArray(db.teachers))db.teachers=[];
+   db.teachers.push({id,uid:cred.user.uid,name,mobile});
+   save();
+
+   const root=document.querySelector('#teacherAuthRoot');
+   if(root)root.innerHTML=`<div class="card teacher-auth-card">
+     <h2>Teacher Account Created ✅</h2>
+     <div class="teacher-id-box">Your Teacher ID:<br><span>${esc(id)}</span></div>
+     <p class="muted">Ye account Firebase me online save ho gaya hai.</p>
+     <button class="btn primary full" onclick="teacherAuthMode('login')">Go to Teacher Login</button>
+   </div>`;
+   toast('Teacher ID successfully created');
+ }catch(e){
+   showFirebaseError(e);
+   toast('Teacher account create nahi ho saka');
+ }
+}
+async function teacherDoLogin(){
+ clearFirebaseError();
+ if(!firebaseReady)return showFirebaseError({code:'unknown',message:'Firebase initialize nahi hua.'});
+ const idv=$('teacherLoginId')?.value.trim().toUpperCase();
+ const password=$('teacherLoginPassword')?.value||'';
+ if(!idv||!password)return toast('Teacher ID aur password dono bhariye');
+ try{
+   const cred=await cloudAuth.signInWithEmailAndPassword(teacherEmailFromId(idv),password);
+   const snap=await cloudDB.collection('teachers').doc(cred.user.uid).get();
+   if(!snap.exists){
+     showFirebaseError({code:'permission-denied',message:'Login ho gaya, lekin teacher profile Firestore me nahi mili.'});
+     return;
+   }
+   const teacher=snap.data();
+   session={...(session||{}),role:'teacher',teacherId:teacher.id,teacherUid:cred.user.uid,teacherName:teacher.name,teacherMobile:teacher.mobile};
+   localStorage.setItem('COACHING_SESSION',JSON.stringify(session));
+   if(!Array.isArray(db.teachers))db.teachers=[];
+   const ix=db.teachers.findIndex(x=>x.id===teacher.id);
+   if(ix<0)db.teachers.push({id:teacher.id,uid:teacher.uid,name:teacher.name,mobile:teacher.mobile});
+   save();
+   tPage('dashboard');
+   toast('Teacher login successful');
+ }catch(e){
+   showFirebaseError(e);
+   toast('Teacher login nahi ho saka');
+ }
+}
+
+function firebaseConnectionStatus(){
+ return `<div class="muted" style="margin-top:12px;text-align:center">☁️ Teacher accounts are saved online</div>`;
+}
+
+function showTeacherRegistration(){
+ const root=document.querySelector('#teacherAuthRoot');
+ if(root)teacherAuthMode('register');
+}
+
+function tPage(p,addHistory=true){
+ let titles={dashboard:'Dashboard',students:'Students',attendance:'Attendance',fees:'Fees Management',homework:'Homework',notices:'Notice Board',reports:'Reports'};
+ const main=document.querySelector('#teacherApp .main');
+ if(main)main.dataset.page=p;
+ if(addHistory && !historyRendering){
+   const state=appRoute('teacher',p);
+   if(!history.state || history.state.role!=='teacher' || history.state.page!==p) setAppRoute(state);
+ }
+ $('tTitle').textContent=titles[p]||'Dashboard';
+ const pages={dashboard:tDashboard,students:tStudents,attendance:tAttendance,fees:tFees,homework:tHomework,notices:tNotices,reports:tReports};
+ $('tContent').innerHTML=(p==='dashboard'?pages[p]():backButton('pageBack')+pages[p]());
+}
+
+
+function teacherAccountPanel(){
+ const t=db.teachers.find(x=>x.id===session.teacherId);
+ if(!t)return '';
+ return `<div class="card" id="teacher-account-panel">
+   <h3>Teacher Account</h3>
+   <div class="teacher-id-box">Teacher ID: <span>${esc(t.id)}</span></div>
+   <div class="muted">${esc(t.name)} • ${esc(t.mobile||'')}</div>
+ </div>`;
+}
+function tDashboard(){
+ let a=students();
+ let present=db.attendance.filter(x=>x.teacherId===session.id&&x.date===today()&&x.status==='Present').length;
+ let due=a.filter(s=>(s.fee||0)>(s.paid||0)).length;
+ let noticeCount=db.notices.filter(x=>x.teacherId===session.id).length;
+ let d=new Date();
+ let days=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+ let months=['January','February','March','April','May','June','July','August','September','October','November','December'];
+ let dateText=`${d.getDate()} ${months[d.getMonth()]} ${d.getFullYear()}`;
+ let dayText=days[d.getDay()];
+ return `<div class="teacher-dashboard">
+   <div class="td-header">
+     <div class="td-brand">
+       
+       <div class="td-logo">${session.logo?`<img class="brand-logo-shape" src="${session.logo}" alt="Logo">`:'🎓'}</div>
+       <div class="td-coach">${esc(session.coach||'Coaching App')}</div>
+     </div>
+     <button class="td-notify" onclick="tPage('notices')" aria-label="Notifications">🔔<span class="td-badge">${noticeCount}</span></button>
+   </div>
+
+   <div class="td-welcome">
+     <div class="td-welcome-copy">
+       <h2>Good Morning,</h2>
+       <div class="teacher-name">${esc(session.name||'Teacher')}</div>
+       <div class="td-date">${dateText}<br>${dayText}</div>
+     </div>
+     <div class="td-teacher-emoji">👨‍🏫</div>
+   </div>
+
+   <h3 class="td-actions-title">Quick Access</h3>
+   <div class="td-actions">
+     <button class="td-action td-a1" onclick="tPage('students')"><span class="aicon">🎓</span>Students</button>
+     <button class="td-action td-a2" onclick="tPage('attendance')"><span class="aicon">☑️</span>Attendance</button>
+     <button class="td-action td-a3" onclick="tPage('fees')"><span class="aicon">💰</span>Fees</button>
+     <button class="td-action td-a4" onclick="tPage('homework')"><span class="aicon">📝</span>Homework</button>
+     <button class="td-action td-a5" onclick="tPage('notices')"><span class="aicon">📣</span>Notice</button>
+     <button class="td-action td-a6" onclick="tPage('reports')"><span class="aicon">📊</span>Reports</button>
+   </div>
+
+   <div class="td-summary">
+     <h3>आज का Summary</h3>
+     <p>• Total Students: <span class="num">${a.length}</span></p>
+     <p>• Present Today: <span class="num">${present}</span></p>
+     <p>• Fees Pending: <span class="danger-num">${due}</span></p>
+   </div>
+
+   <div class="td-bottom">
+     <button class="active" onclick="tPage('dashboard')"><span class="bicon">🏠</span>Home</button>
+     <button onclick="tPage('students')"><span class="bicon">👤</span>Students</button>
+     <button onclick="tPage('attendance')"><span class="bicon">☑️</span>Attendance</button>
+     
+   </div>
+ </div>`;
+}
+function previewBrandLogo(input){let f=input.files[0];if(!f)return;readImage(f,data=>{$('brandPreviewImg').src=data;$('brandPreview').classList.remove('hidden');$('brandPreview').dataset.data=data})}
+function tStudents(){let a=students();return `<div class="toolbar"><input id="search" placeholder="🔍 Search student" oninput="filterStudents()"><button class="btn primary" onclick="addStudent()">＋ Add Student</button></div><div class="card"><div class="tablewrap"><table class="table"><thead><tr><th>Name</th><th>ID</th><th>Class</th><th>Batch</th><th>Mobile</th><th></th></tr></thead><tbody id="studentRows">${a.map(s=>`<tr data-q="${esc((s.name+' '+s.sid+' '+s['class']+' '+s.batch).toLowerCase())}"><td>👤 <b>${esc(s.name)}</b></td><td>${s.sid}</td><td>${esc(s['class']||'-')}</td><td>${esc(s.batch||'-')}</td><td>${esc(s.mobile||'-')}</td><td><button class="btn soft" onclick="viewStudent('${s.id}')">View</button></td></tr>`).join('')||'<tr><td colspan="6" class="empty">No students</td></tr>'}</tbody></table></div></div>`}
+function filterStudents(){let q=$('search').value.toLowerCase();document.querySelectorAll('#studentRows tr').forEach(r=>r.style.display=(r.dataset.q||'').includes(q)?'':'none')}
+function addStudent(){openModal('Add Student',`<div class="grid g2"><div class="field"><label>Name</label><input id="sn"></div><div class="field"><label>Father/Mother</label><input id="sf"></div><div class="field"><label>Mobile</label><input id="sm"></div><div class="field"><label>Class</label><input id="sc"></div><div class="field"><label>Batch</label><input id="sb"></div><div class="field"><label>Joining Date</label><input id="sj" type="date" value="${today()}"></div><div class="field"><label>Monthly Fee</label><input id="sfee" type="number" value="0"></div><div class="field student-photo-input"><label>Student Photo</label><input id="sphoto" type="file" accept="image/*"></div><div class="field"><label>Student Password</label><div class="password-wrap"><input id="sp" type="password" value="123456"><button class="password-toggle" onclick="togglePassword('sp',this)">👁️</button></div></div></div><button class="btn primary full" onclick="saveStudent()">Create Student</button>`)}
+function saveStudent(){let n=$('sn').value.trim(),p=$('sp').value,file=$('sphoto')?.files?.[0];if(!n||p.length<4)return toast('Name aur password bhariye');const finish=photo=>{let s={id:id(),teacherId:session.id,coach:session.coach,name:n,sid:'STU'+Math.floor(100000+Math.random()*899999),password:p,father:$('sf').value,mobile:$('sm').value,class:$('sc').value,batch:$('sb').value,joiningDate:$('sj').value||today(),photo:photo||'',fee:+$('sfee').value||0,paid:0};db.students.push(s);save();closeModal();toast('Student ID: '+s.sid);tPage('students',false)};if(file)readImage(file,finish);else finish('')}
+function viewStudent(i,addHistory=true){if(addHistory&&!historyRendering){setAppRoute(appRoute('teacher','studentProfile',{studentId:i}));}renderStudentProfile(i,false)}
+function renderStudentProfile(i,addHistory=false){let s=db.students.find(x=>x.id===i);if(!s)return;const photo=s.photo?`<img class="sp-photo" src="${s.photo}" alt="Student Photo">`:`<div class="sp-photo-fallback">👨‍🎓</div>`;$('tTitle').textContent='Student Profile';$('tContent').innerHTML=`<div class="sp-back-row">${backButton('backToStudents')}</div><div class="student-profile-screen"><div class="student-profile-card"><div class="sp-topbar"><button class="sp-back" onclick="backToStudents()" aria-label="Back">←</button><div class="sp-title">Student Profile</div><button class="sp-more" onclick="studentProfileMenu('${s.id}')" aria-label="More">⋮</button></div><div class="sp-hero">${photo}<h2 class="sp-name">${esc(s.name)}</h2></div><div class="sp-info"><div class="sp-row"><span class="sp-icon">🪪</span><span class="sp-label">Student ID</span><span class="sp-colon">:</span><span class="sp-value">${esc(s.sid)}</span></div><div class="sp-row"><span class="sp-icon">🎓</span><span class="sp-label">Class</span><span class="sp-colon">:</span><span class="sp-value">${esc(s['class']||'-')}</span></div><div class="sp-row"><span class="sp-icon">👥</span><span class="sp-label">Batch</span><span class="sp-colon">:</span><span class="sp-value">${esc(s.batch||'-')}</span></div><div class="sp-row"><span class="sp-icon">📞</span><span class="sp-label">Parent Mobile</span><span class="sp-colon">:</span><span class="sp-value">${esc(s.mobile||'-')}</span></div><div class="sp-row"><span class="sp-icon">📅</span><span class="sp-label">Joining Date</span><span class="sp-colon">:</span><span class="sp-value">${esc(s.joiningDate||s.created||'-')}</span></div></div><div class="sp-divider"></div><div class="sp-quick"><div class="sp-quick-title">Quick Buttons</div><div class="sp-quick-grid"><button class="sp-quick-btn" onclick="tPage('attendance')">📅 Attendance</button><button class="sp-quick-btn" onclick="tPage('fees')">💰 Fees</button><button class="sp-quick-btn" onclick="tPage('homework')">📚 Homework</button><button class="sp-quick-btn" onclick="showStudentMarks('${s.id}')">📝 Marks</button></div></div><div class="sp-actions"><button class="sp-action sp-edit" onclick="editStudent('${s.id}')">🖊️ Edit Student</button><button class="sp-action sp-delete" onclick="deleteStudent('${s.id}')">🗑️ Delete Student</button></div></div></div>`}
+function backToStudents(){if(history.length>1)history.back();else tPage('students')}
+function studentProfileMenu(i){openModal('Student Options',`<div class="grid"><button class="btn soft full" onclick="closeModal();editStudent('${i}')">🖊️ Edit Student</button><button class="btn danger full" onclick="closeModal();deleteStudent('${i}')">🗑️ Delete Student</button></div>`)}
+function editStudent(i){let s=db.students.find(x=>x.id===i);if(!s)return;openModal('Edit Student',`<div class="grid g2"><div class="field"><label>Name</label><input id="en" value="${esc(s.name)}"></div><div class="field"><label>Father/Mother</label><input id="ef" value="${esc(s.father||'')}"></div><div class="field"><label>Mobile</label><input id="em" value="${esc(s.mobile||'')}"></div><div class="field"><label>Class</label><input id="ec" value="${esc(s['class']||'')}"></div><div class="field"><label>Batch</label><input id="eb" value="${esc(s.batch||'')}"></div><div class="field"><label>Joining Date</label><input id="ej" type="date" value="${esc(s.joiningDate||today())}"></div><div class="field"><label>Monthly Fee</label><input id="efee" type="number" value="${s.fee||0}"></div><div class="field"><label>New Photo (optional)</label><input id="ephoto" type="file" accept="image/*"></div></div><button class="btn primary full" onclick="saveEditedStudent('${s.id}')">Save Changes</button>`)}
+function saveEditedStudent(i){let s=db.students.find(x=>x.id===i);if(!s)return;let file=$('ephoto')?.files?.[0];const finish=photo=>{s.name=$('en').value.trim()||s.name;s.father=$('ef').value;s.mobile=$('em').value;s.class=$('ec').value;s.batch=$('eb').value;s.joiningDate=$('ej').value||s.joiningDate||today();s.fee=+$('efee').value||0;if(photo)s.photo=photo;save();closeModal();viewStudent(i,false);toast('Student updated successfully')};if(file)readImage(file,finish);else finish('')}
+function deleteStudent(i){let s=db.students.find(x=>x.id===i);if(!s)return;if(!confirm('Delete '+s.name+'?'))return;db.students=db.students.filter(x=>x.id!==i);db.attendance=db.attendance.filter(x=>x.studentId!==i);db.payments=db.payments.filter(x=>x.studentId!==i);save();tPage('students',false);toast('Student deleted')}
+function showStudentMarks(i){let s=db.students.find(x=>x.id===i);if(!s)return;openModal('Marks - '+esc(s.name),`<div class="grid g2"><div class="field"><label>Subject</label><input id="msub"></div><div class="field"><label>Marks</label><input id="mmarks" type="number"></div></div><button class="btn primary full" onclick="toast('Marks saved');closeModal()">Save Marks</button>`)}
+function tAttendance(){let a=students();return `<div class="toolbar"><input id="ad" type="date" value="${today()}"><button class="btn primary" onclick="saveAttendance()">Save Attendance</button></div><div class="card"><table class="table"><thead><tr><th>Student</th><th>Present</th><th>Absent</th></tr></thead><tbody>${a.map(s=>`<tr><td>${esc(s.name)}</td><td><input type="radio" name="a${s.id}" value="Present"> Present</td><td><input type="radio" name="a${s.id}" value="Absent"> Absent</td></tr>`).join('')||'<tr><td colspan="3" class="empty">No students</td></tr>'}</tbody></table></div>`}
+function saveAttendance(){let d=$('ad').value;students().forEach(s=>{let r=document.querySelector(`input[name="a${s.id}"]:checked`);if(r){db.attendance=db.attendance.filter(x=>!(x.studentId===s.id&&x.date===d));db.attendance.push({id:id(),teacherId:session.id,studentId:s.id,date:d,status:r.value})}});save();toast('Attendance saved');tPage('attendance',false)}
+function tFees(){
+ let a=students();
+ return `<div class="fee-screen">
+   <div class="fee-topbar"><h2>Fees Management</h2><button class="fee-add" onclick="addPayment()">＋ Add Payment</button></div>
+   <div class="fee-search"><span class="search-icon">⌕</span><input id="feeSearch" placeholder="Search Student..." oninput="filterFeeStudents()"></div>
+   <div class="fee-list" id="feeStudentList">
+    ${a.map(s=>feeStudentCard(s)).join('')||'<div class="empty">No students</div>'}
+   </div>
+ </div>`
+}
+function feeStudentCard(s){
+ let due=Math.max(0,(+s.fee||0)-(+s.paid||0));
+ return `<div class="fee-student-card ${due===0?'fee-paid':'fee-due'}" data-fee-q="${esc((s.name+' '+s.sid).toLowerCase())}">
+   <button class="fee-more" onclick="feeStudentMenu('${s.id}')">⋮</button>
+   <div class="fee-student-name"><span class="fee-avatar">👤</span>${esc(s.name)}</div>
+   <div class="fee-line">Monthly Fee: <strong>₹${s.fee||0}</strong></div>
+   <div class="fee-line">Paid: <strong>₹${s.paid||0}</strong></div>
+   <div class="fee-line">Due: <span class="${due?'fee-red':'fee-green'}">₹${due}</span></div>
+ </div>`
+}
+function filterFeeStudents(){
+ let q=($('feeSearch')?.value||'').toLowerCase().trim();
+ document.querySelectorAll('#feeStudentList .fee-student-card').forEach(c=>c.style.display=(c.dataset.feeQ||'').includes(q)?'':'none')
+}
+function feeStudentMenu(sid){
+ openModal('Fee Options',`<div class="grid"><button class="btn primary full" onclick="closeModal();addPayment('${sid}')">＋ Add Payment</button><button class="btn soft full" onclick="closeModal();generateReceipt('${sid}')">🧾 Generate Receipt</button></div>`)
+}
+function addPayment(sid=''){
+ let a=students();
+ if(!sid && a.length) sid=a[0].id;
+ if(!sid)return toast('Pehle student add kijiye');
+ showPaymentScreen(sid);
+}
+function showPaymentScreen(sid){
+ let s=db.students.find(x=>x.id===sid); if(!s)return;
+ $('tTitle').textContent='Add Payment';
+ $('tContent').innerHTML=`<div class="fee-payment-screen">
+   <div class="fee-payment-top"><button class="fee-back" onclick="pageBack()">←</button><h2>Add Payment</h2><span class="fee-receipt-icon">🧾</span></div>
+   <div class="fee-form-card">
+    <div class="fee-form-row"><span class="fi">👤</span><span class="fl">Student Name</span><span class="colon">:</span><strong>${esc(s.name)}</strong></div>
+    <div class="fee-form-row"><span class="fi">📅</span><span class="fl">Month</span><span class="colon">:</span><input id="payMonth" type="month" value="${today().slice(0,7)}"></div>
+    <div class="fee-form-row"><span class="fi">₹</span><span class="fl">Total Fee</span><span class="colon">:</span><strong class="fee-amount">₹${s.fee||0}</strong></div>
+    <div class="fee-form-row"><span class="fi">💵</span><span class="fl">Paid Amount</span><span class="colon">:</span><input id="pa" class="fee-amount" type="number" min="0" value="${Math.max(0,(+s.fee||0)-(+s.paid||0))}" oninput="updateRemainingFee('${s.id}')"></div>
+    <div class="fee-form-row"><span class="fi">📄</span><span class="fl">Remaining Amount</span><span class="colon">:</span><strong id="payRemaining" class="fee-remaining">₹${Math.max(0,(+s.fee||0)-(+s.paid||0)-Math.max(0,(+s.fee||0)-(+s.paid||0)))}</strong></div>
+    <div class="fee-form-row"><span class="fi">📅</span><span class="fl">Payment Date</span><span class="colon">:</span><input id="payDate" type="date" value="${today()}"></div>
+    <div class="fee-form-row fee-mode"><span class="fi">🧾</span><span class="fl">Payment Mode</span><span class="colon">:</span><div class="fee-modes"><label><input type="radio" name="payMode" value="Cash"> Cash</label><label><input type="radio" name="payMode" value="UPI" checked> UPI</label><label><input type="radio" name="payMode" value="Other"> Other</label></div></div>
+   </div>
+   <button class="fee-save" onclick="savePayment('${s.id}')">Save Payment</button>
+   <button class="fee-generate" onclick="generateReceipt('${s.id}')">Generate Receipt 🧾</button>
+ </div>`
+}
+function updateRemainingFee(sid){
+ let s=db.students.find(x=>x.id===sid),paid=+$('pa').value||0;
+ let remaining=Math.max(0,(+s.fee||0)-((+s.paid||0)+paid));
+ if($('payRemaining'))$('payRemaining').textContent='₹'+remaining;
+}
+function savePayment(sid){
+ let s=db.students.find(x=>x.id===sid),a=+$('pa').value||0;
+ if(!s||a<=0)return toast('Paid Amount bhariye');
+ let mode=document.querySelector('input[name="payMode"]:checked')?.value||'Cash';
+ let date=$('payDate')?.value||today();
+ let month=$('payMonth')?.value||today().slice(0,7);
+ s.paid=(+s.paid||0)+a;
+ db.payments.push({id:id(),teacherId:session.id,studentId:s.id,amount:a,date,month,mode});
+ save(); toast('Payment saved successfully');
+}
+function generateReceipt(sid){
+ let s=db.students.find(x=>x.id===sid); if(!s)return;
+ let pays=db.payments.filter(x=>x.studentId===sid).slice(-1)[0];
+ let amount=pays?.amount||0, mode=pays?.mode||'Cash', date=pays?.date||today();
+ let w=window.open('','_blank','width=520,height=700');
+ if(!w)return;
+ w.document.write(`<html><head><title>Fee Receipt - ${esc(s.name)}</title><style>body{font-family:Arial,sans-serif;padding:30px;color:#222}.r{max-width:420px;margin:auto;border:1px solid #ddd;border-radius:12px;padding:24px}h2{text-align:center;color:#293c8c}.row{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid #eee}.ok{color:#16824e;font-weight:700}</style></head><body><div class="r"><h2>Fee Payment Receipt</h2><div class="row"><b>Student</b><span>${esc(s.name)}</span></div><div class="row"><b>Student ID</b><span>${esc(s.sid)}</span></div><div class="row"><b>Total Fee</b><span>₹${s.fee||0}</span></div><div class="row"><b>Paid Amount</b><span>₹${amount}</span></div><div class="row"><b>Due</b><span class="ok">₹${Math.max(0,(+s.fee||0)-(+s.paid||0))}</span></div><div class="row"><b>Date</b><span>${date}</span></div><div class="row"><b>Mode</b><span>${mode}</span></div><p style="text-align:center;margin-top:25px">Payment Received Successfully ✓</p></div><script>window.onload=()=>window.print()<\/script></body></html>`);
+ w.document.close();
+}
+function tHomework(){
+ let a=db.homework.filter(x=>x.teacherId===session.id).slice().reverse();
+ let st=students();
+ let classes=[...new Set(st.map(s=>s['class']).filter(Boolean))];
+ let batches=[...new Set(st.map(s=>s.batch).filter(Boolean))];
+ let cls=classes.length?classes.map(c=>`<option value="${esc(c)}">Class ${esc(c)}</option>`).join(''):'<option value="">Class 10</option>';
+ let bat=batches.length?batches.map(b=>`<option value="${esc(b)}">Batch ${esc(b)}</option>`).join(''):'<option value="">Batch A</option>';
+ let subjects=['Mathematics','Science','English','Hindi','Social Science','Computer','Other'];
+ return `<div class="homework-page">
+   <div class="homework-head">
+     <h2>Homework</h2>
+     <button class="btn primary" type="button" onclick="document.getElementById('hwTitle').focus()">＋ Add Homework</button>
+   </div>
+
+   <div class="card homework-form">
+     <div class="hw-field">
+       <div class="hw-label"><span class="hw-icon">🎓</span>Select Class</div>
+       <select id="hwClass">${cls}</select>
+     </div>
+     <div class="hw-field">
+       <div class="hw-label"><span class="hw-icon">👥</span>Select Batch</div>
+       <select id="hwBatch">${bat}</select>
+     </div>
+     <div class="hw-field">
+       <div class="hw-label"><span class="hw-icon">📖</span>Subject</div>
+       <select id="hwSubject">${subjects.map(s=>`<option value="${s}">${s}</option>`).join('')}</select>
+     </div>
+     <div class="hw-field">
+       <div class="hw-label"><span class="hw-icon">✏️</span>Homework Title</div>
+       <input id="hwTitle" placeholder="Enter homework title">
+     </div>
+     <div class="hw-field">
+       <div class="hw-label"><span class="hw-icon">📄</span>Homework Description</div>
+       <textarea id="hwDesc" placeholder="Write homework description"></textarea>
+     </div>
+     <div class="hw-field">
+       <div class="hw-label"><span class="hw-icon">📅</span>Due Date</div>
+       <input id="hwDue" type="date" value="${today()}">
+     </div>
+     <div class="hw-field">
+       <div class="hw-label"><span class="hw-icon">📎</span>Attach File/Photo</div>
+       <div class="hw-attach"><input id="hwFile" type="file" accept="image/*,.pdf,.doc,.docx,.txt"></div>
+     </div>
+     <button class="btn primary full hw-publish" type="button" onclick="saveHomework()">Publish Homework</button>
+   </div>
+
+   <div class="hw-recent-title">Recent Homeworks</div>
+   <div>
+     ${a.map(h=>`<div class="hw-card">
+       <button class="hw-menu" type="button" onclick="homeworkMenu('${h.id}')">⋮</button>
+       <div class="hw-title">📄 ${esc(h.title||'Untitled Homework')}</div>
+       <div class="hw-meta">${esc(h.subject||'')} • Class ${esc(h.class||'-')} • Batch ${esc(h.batch||'-')}<br>Due: <b>${esc(h.due||'-')}</b></div>
+       ${h.desc?`<div class="hw-desc">${esc(h.desc)}</div>`:''}
+       ${h.attachmentName?`<div class="muted" style="margin-top:6px">📎 ${esc(h.attachmentName)} <span style="color:#293c8c;font-weight:700">• Student Download Available</span></div>`:''}
+     </div>`).join('')||'<div class="card hw-empty">No homework published yet</div>'}
+   </div>
+ </div>`;
+}
+function addHomework(){
+ tPage('homework',false);
+ setTimeout(()=>document.getElementById('hwTitle')?.focus(),50);
+}
+function saveHomework(){
+ let title=$('hwTitle')?.value.trim()||'';
+ let subject=$('hwSubject')?.value||'';
+ let cls=$('hwClass')?.value||'';
+ let batch=$('hwBatch')?.value||'';
+ let due=$('hwDue')?.value||'';
+ let desc=$('hwDesc')?.value.trim()||'';
+ let file=$('hwFile')?.files?.[0];
+
+ if(!title)return toast('Homework Title bhariye');
+ if(!due)return toast('Due Date select kijiye');
+
+ let finish=(attachmentData='',attachmentName='')=>{
+   db.homework.push({
+     id:id(),teacherId:session.id,title,subject,class:cls,batch,due,desc,
+     attachmentData,attachmentName
+   });
+   save();tPage('homework',false);toast('Homework published successfully');
+ };
+
+ if(file){
+   let reader=new FileReader();
+   reader.onload=()=>finish(reader.result,file.name);
+   reader.readAsDataURL(file);
+ }else finish();
+}
+function homeworkMenu(hid){
+ let h=db.homework.find(x=>x.id===hid);
+ if(!h)return;
+ openModal('Homework Options',`<div class="card" style="box-shadow:none;border:0">
+   <div class="row"><b>Homework</b><span>${esc(h.title)}</span></div>
+   <button class="btn soft full" onclick="editHomework('${hid}')">✏️ Edit Homework</button>
+   <button class="btn danger full" style="margin-top:8px" onclick="deleteHomework('${hid}')">🗑️ Delete Homework</button>
+ </div>`);
+}
+function editHomework(hid){
+ let h=db.homework.find(x=>x.id===hid);if(!h)return;
+ closeModal();
+ openModal('Edit Homework',`<div class="field"><label>Homework Title</label><input id="eht" value="${esc(h.title||'')}"></div>
+ <div class="field"><label>Subject</label><input id="ehs" value="${esc(h.subject||'')}"></div>
+ <div class="field"><label>Class</label><input id="ehc" value="${esc(h.class||'')}"></div>
+ <div class="field"><label>Batch</label><input id="ehb" value="${esc(h.batch||'')}"></div>
+ <div class="field"><label>Due Date</label><input id="ehd" type="date" value="${esc(h.due||'')}"></div>
+ <div class="field"><label>Description</label><textarea id="ehx">${esc(h.desc||'')}</textarea></div>
+ <button class="btn primary full" onclick="updateHomework('${hid}')">Save Changes</button>`);
+}
+function updateHomework(hid){
+ let h=db.homework.find(x=>x.id===hid);if(!h)return;
+ h.title=$('eht').value.trim();h.subject=$('ehs').value;h.class=$('ehc').value;h.batch=$('ehb').value;h.due=$('ehd').value;h.desc=$('ehx').value.trim();
+ save();closeModal();tPage('homework',false);toast('Homework updated');
+}
+function deleteHomework(hid){
+ db.homework=db.homework.filter(x=>x.id!==hid);save();closeModal();tPage('homework',false);toast('Homework deleted');
+}
+function tNotices(){
+ let a=db.notices.filter(x=>x.teacherId===session.id).slice().reverse();
+ let st=students();
+ let classes=[...new Set(st.map(s=>s['class']).filter(Boolean))];
+ let batches=[...new Set(st.map(s=>s.batch).filter(Boolean))];
+ let cls=classes.length?classes.map(c=>`<option value="${esc(c)}">Class ${esc(c)}</option>`).join(''):'<option value="">Class 10</option>';
+ let bat=batches.length?batches.map(b=>`<option value="${esc(b)}">Batch ${esc(b)}</option>`).join(''):'<option value="">Batch A</option>';
+ return `<div class="notice-page">
+   <div class="notice-head">
+     <h2>Notice Board</h2>
+     <button class="btn primary" type="button" onclick="addNotice()">＋ New Notice</button>
+   </div>
+
+   <div class="card notice-form">
+     <div class="notice-field">
+       <div class="notice-label"><span class="notice-icon">✏️</span>Notice Title</div>
+       <input id="noticeTitle" placeholder="Enter notice title">
+     </div>
+
+     <div class="notice-field">
+       <div class="notice-label"><span class="notice-icon">📄</span>Notice Description</div>
+       <textarea id="noticeDesc" placeholder="Write notice description"></textarea>
+     </div>
+
+     <div class="notice-field">
+       <div class="notice-label">Select</div>
+       <div class="notice-targets">
+         <label class="notice-target">
+           <input id="noticeAll" type="checkbox" checked onchange="noticeTargetChange('all')">
+           <span>All Students</span><span></span>
+         </label>
+         <label class="notice-target">
+           <input id="noticeClassOn" type="checkbox" onchange="noticeTargetChange('class')">
+           <span>Class</span>
+           <select id="noticeClass" disabled>${cls}</select>
+         </label>
+         <label class="notice-target">
+           <input id="noticeBatchOn" type="checkbox" onchange="noticeTargetChange('batch')">
+           <span>Batch</span>
+           <select id="noticeBatch" disabled>${bat}</select>
+         </label>
+       </div>
+     </div>
+
+     <div class="notice-field">
+       <div class="notice-label"><span class="notice-icon">📅</span>Date</div>
+       <input id="noticeDate" type="date" value="${today()}">
+     </div>
+
+     <button class="btn primary full notice-publish" type="button" onclick="saveNotice()">Publish Notice</button>
+   </div>
+
+   <div class="notice-recent-title">Recent Notices</div>
+   <div>
+     ${a.map(n=>`<div class="notice-card">
+       <button class="notice-menu" type="button" onclick="noticeMenu('${n.id}')">⋮</button>
+       <div class="notice-title">📢 ${esc(n.title||'Untitled Notice')}</div>
+       <div class="notice-meta">Date: <b>${esc(n.date||'-')}</b>${n.target&&n.target!=='all'?` • ${esc(n.target)}`:''}</div>
+       ${n.desc?`<div class="notice-desc">${esc(n.desc)}</div>`:''}
+     </div>`).join('')||'<div class="card notice-empty">No notices published yet</div>'}
+   </div>
+ </div>`;
+}
+function addNotice(){
+ tPage('notices',false);
+ setTimeout(()=>document.getElementById('noticeTitle')?.focus(),50);
+}
+function noticeTargetChange(which){
+ let all=$('noticeAll'), co=$('noticeClassOn'), bo=$('noticeBatchOn');
+ if(which==='all' && all.checked){co.checked=false;bo.checked=false}
+ if((which==='class'||which==='batch') && (co.checked||bo.checked)) all.checked=false;
+ if(!all.checked&&!co.checked&&!bo.checked) all.checked=true;
+ $('noticeClass').disabled=!co.checked;
+ $('noticeBatch').disabled=!bo.checked;
+}
+function saveNotice(){
+ let title=$('noticeTitle')?.value.trim()||'';
+ let desc=$('noticeDesc')?.value.trim()||'';
+ let date=$('noticeDate')?.value||today();
+ if(!title)return toast('Notice Title bhariye');
+
+ let target='all';
+ if($('noticeClassOn')?.checked) target='class:'+($('noticeClass')?.value||'');
+ else if($('noticeBatchOn')?.checked) target='batch:'+($('noticeBatch')?.value||'');
+
+ db.notices.push({id:id(),teacherId:session.id,title,desc,date,target});
+ save();tPage('notices',false);toast('Notice published successfully');
+}
+function noticeMenu(nid){
+ let n=db.notices.find(x=>x.id===nid);if(!n)return;
+ openModal('Notice Options',`<div class="card" style="box-shadow:none;border:0">
+   <div class="row"><b>Notice</b><span>${esc(n.title)}</span></div>
+   <button class="btn soft full" onclick="editNotice('${nid}')">✏️ Edit Notice</button>
+   <button class="btn danger full" style="margin-top:8px" onclick="deleteNotice('${nid}')">🗑️ Delete Notice</button>
+ </div>`);
+}
+function editNotice(nid){
+ let n=db.notices.find(x=>x.id===nid);if(!n)return;
+ closeModal();
+ openModal('Edit Notice',`<div class="field"><label>Notice Title</label><input id="ent" value="${esc(n.title||'')}"></div>
+ <div class="field"><label>Notice Description</label><textarea id="enx">${esc(n.desc||'')}</textarea></div>
+ <div class="field"><label>Date</label><input id="end" type="date" value="${esc(n.date||'')}"></div>
+ <button class="btn primary full" onclick="updateNotice('${nid}')">Save Changes</button>`);
+}
+function updateNotice(nid){
+ let n=db.notices.find(x=>x.id===nid);if(!n)return;
+ n.title=$('ent').value.trim();n.desc=$('enx').value.trim();n.date=$('end').value||today();
+ save();closeModal();tPage('notices',false);toast('Notice updated');
+}
+function deleteNotice(nid){
+ db.notices=db.notices.filter(x=>x.id!==nid);save();closeModal();tPage('notices',false);toast('Notice deleted');
+}
+function tReports(){
+ let a=students();
+ let active=a.length;
+ let attendance=db.attendance.filter(x=>x.teacherId===session.id);
+ let todayDate=today();
+ let todayAtt=attendance.filter(x=>x.date===todayDate);
+ let present=todayAtt.filter(x=>x.status==='Present').length;
+ let absent=todayAtt.filter(x=>x.status==='Absent').length;
+ let totalCollection=a.reduce((n,s)=>n+(+s.paid||0),0);
+ let pendingFees=a.reduce((n,s)=>n+Math.max(0,(+s.fee||0)-(+s.paid||0)),0);
+ let hw=db.homework.filter(x=>x.teacherId===session.id);
+ let pendingHw=hw.filter(h=>h.due && h.due>=todayDate).length;
+
+ return `<div class="reports-page">
+   <div class="reports-head">
+     <h2>Reports</h2>
+     <span style="font-size:22px">🔔</span>
+   </div>
+   <div class="reports-subtitle">Teacher yahan poori coaching ki jankari dekh sakta hai.</div>
+
+   <div class="report-card students">
+     <div class="rc-head"><span class="rc-left"><span class="rc-icon">👨‍🎓</span>Students</span><span class="rc-value">${a.length}</span></div>
+     <ul><li>Total Students <b>${a.length}</b></li><li>Active Students <b>${active}</b></li></ul>
+   </div>
+
+   <div class="report-card attendance">
+     <div class="rc-head"><span class="rc-left"><span class="rc-icon">✅</span>Attendance</span><span class="rc-value">Today</span></div>
+     <ul><li>Today's Present <b class="ok-text">${present}</b></li><li>Today's Absent <b class="danger-text">${absent}</b></li></ul>
+   </div>
+
+   <div class="report-card fees">
+     <div class="rc-head"><span class="rc-left"><span class="rc-icon">💰</span>Fees</span><span class="rc-value">₹${totalCollection.toLocaleString('en-IN')}</span></div>
+     <ul><li>Total Collection <b>₹${totalCollection.toLocaleString('en-IN')}</b></li><li>Pending Fees <b class="danger-text">₹${pendingFees.toLocaleString('en-IN')}</b></li></ul>
+   </div>
+
+   <div class="report-card homework">
+     <div class="rc-head"><span class="rc-left"><span class="rc-icon">📝</span>Homework</span><span class="rc-value">${hw.length}</span></div>
+     <ul><li>Published <b>${hw.length}</b></li><li>Pending <b class="danger-text">${pendingHw}</b></li></ul>
+   </div>
+
+   <div class="report-actions">
+     <button class="report-action" onclick="showReportDetail('attendance')"><span>📅 &nbsp;Attendance Report</span><span class="arrow">›</span></button>
+     <button class="report-action" onclick="showReportDetail('fees')"><span>💰 &nbsp;Fees Report</span><span class="arrow">›</span></button>
+     <button class="report-action" onclick="showReportDetail('students')"><span>👨‍🎓 &nbsp;Student Report</span><span class="arrow">›</span></button>
+   </div>
+ </div>`;
+}
+function showReportDetail(type,addHistory=true){
+ if(addHistory&&!historyRendering) setAppRoute(appRoute('teacher','reportDetail',{reportType:type}));
+ let a=students(), attendance=db.attendance.filter(x=>x.teacherId===session.id), todayDate=today();
+ if(type==='attendance'){
+   let ta=attendance.filter(x=>x.date===todayDate), p=ta.filter(x=>x.status==='Present').length, ab=ta.filter(x=>x.status==='Absent').length;
+   $('tTitle').textContent='Attendance Report';
+   $('tContent').innerHTML=backButton('pageBack')+`<div class="report-detail"><div class="card"><h3>Attendance Report</h3><div class="report-kpis"><div class="report-kpi">Today's Present<b class="ok-text">${p}</b></div><div class="report-kpi">Today's Absent<b class="danger-text">${ab}</b></div></div></div><div class="card"><table class="table"><thead><tr><th>Student</th><th>Status</th></tr></thead><tbody>${a.map(s=>{let r=ta.find(x=>x.studentId===s.id);return `<tr><td>${esc(s.name)}</td><td class="${r?.status==='Absent'?'danger-text':'ok-text'}">${r?.status||'Not Marked'}</td></tr>`}).join('')}</tbody></table></div></div>`;
+ }else if(type==='fees'){
+   let collection=a.reduce((n,s)=>n+(+s.paid||0),0), pending=a.reduce((n,s)=>n+Math.max(0,(+s.fee||0)-(+s.paid||0)),0);
+   $('tTitle').textContent='Fees Report';
+   $('tContent').innerHTML=backButton('pageBack')+`<div class="report-detail"><div class="card"><h3>Fees Report</h3><div class="report-kpis"><div class="report-kpi">Total Collection<b>₹${collection.toLocaleString('en-IN')}</b></div><div class="report-kpi">Pending Fees<b class="danger-text">₹${pending.toLocaleString('en-IN')}</b></div></div></div><div class="card"><table class="table"><thead><tr><th>Student</th><th>Fee</th><th>Paid</th><th>Due</th></tr></thead><tbody>${a.map(s=>{let due=Math.max(0,(+s.fee||0)-(+s.paid||0));return `<tr><td>${esc(s.name)}</td><td>₹${(+s.fee||0).toLocaleString('en-IN')}</td><td>₹${(+s.paid||0).toLocaleString('en-IN')}</td><td class="${due?'danger-text':'ok-text'}">₹${due.toLocaleString('en-IN')}</td></tr>`}).join('')}</tbody></table></div></div>`;
+ }else{
+   $('tTitle').textContent='Student Report';
+   $('tContent').innerHTML=backButton('pageBack')+`<div class="report-detail"><div class="card"><h3>Student Report</h3><div class="report-kpis"><div class="report-kpi">Total Students<b>${a.length}</b></div><div class="report-kpi">Active Students<b>${a.length}</b></div></div></div><div class="card"><table class="table"><thead><tr><th>Name</th><th>ID</th><th>Class</th><th>Batch</th></tr></thead><tbody>${a.map(s=>`<tr><td>${esc(s.name)}</td><td>${esc(s.sid)}</td><td>${esc(s['class']||'-')}</td><td>${esc(s.batch||'-')}</td></tr>`).join('')}</tbody></table></div></div>`;
+ }
+}
+function sPage(p,addHistory=true){
+ let titles={dashboard:'Dashboard',attendance:'My Attendance',fees:'My Fees',homework:'My Homework',notices:'Notice Board',profile:'Profile'};
+ if(addHistory&&!historyRendering){
+   const state=appRoute('student',p);
+   if(!history.state || history.state.role!=='student' || history.state.page!==p) setAppRoute(state);
+ }
+ $('sTitle').textContent=titles[p]||'Dashboard';
+ let pages={dashboard:sDashboard,attendance:sAttendance,fees:sFees,homework:sHomework,notices:sNotices,profile:sProfile};
+ let out=pages[p]();
+ const ownBack=['attendance','fees','profile'].includes(p);
+ $('sContent').innerHTML=(p==='dashboard'?out:(ownBack?out:backButton('sPageBack')+out));
+}
+function sDashboard(){
+ let att=db.attendance.filter(x=>x.studentId===session.id);
+ let present=att.filter(x=>x.status==='Present').length;
+ let total=att.length;
+ let due=Math.max(0,(+session.fee||0)-(+session.paid||0));
+ let homeworks=db.homework.filter(x=>x.teacherId===session.teacherId);
+ let pendingHw=homeworks.filter(x=>!x.due||x.due>=today()).length;
+ let notices=db.notices.filter(x=>x.teacherId===session.teacherId);
+ let photo=session.photo?`<img class="sd-photo" src="${session.photo}" alt="Student Photo">`:`<div class="sd-photo-fallback">👨‍🎓</div>`;
+ let latestHw=homeworks.slice().sort((a,b)=>String(b.due||'').localeCompare(String(a.due||'')))[0];
+ let latestNotice=notices.slice().sort((a,b)=>String(b.date||'').localeCompare(String(a.date||'')))[0];
+
+ return `<div class="student-dashboard">
+   <div class="sd-welcome">
+     <div>
+       <div class="sd-hello">Hello, ${esc(session.name)} 👋</div>
+       <div class="sd-class">Class ${esc(session.class||'-')} | Batch ${esc(session.batch||'-')}</div>
+     </div>
+     ${photo}
+   </div>
+
+   <div class="sd-notification">🔔 <span>Notification</span></div>
+
+   <div class="sd-cards">
+     <div class="sd-card att" onclick="sPage('attendance')">
+       <div class="sd-card-icon">📅</div>
+       <div class="sd-card-title">Attendance</div>
+       <div class="sd-card-value">Present: ${present}/${total||0}</div>
+     </div>
+     <div class="sd-card fee" onclick="sPage('fees')">
+       <div class="sd-card-icon">💰</div>
+       <div class="sd-card-title">Fees</div>
+       <div class="sd-card-value due">Due: ₹${due.toLocaleString('en-IN')}</div>
+     </div>
+     <div class="sd-card hw" onclick="sPage('homework')">
+       <div class="sd-card-icon">📝</div>
+       <div class="sd-card-title">Homework</div>
+       <div class="sd-card-value">${pendingHw} Pending</div>
+     </div>
+     <div class="sd-card notice" onclick="sPage('notices')">
+       <div class="sd-card-icon">📢</div>
+       <div class="sd-card-title">Notices</div>
+       <div class="sd-card-value">${notices.length} New</div>
+     </div>
+   </div>
+
+   <div class="sd-links">
+     <button class="sd-link" onclick="sPage('homework')">
+       <span>📝 &nbsp;Today's Homework</span><span class="arrow">›</span>
+     </button>
+     <button class="sd-link" onclick="sPage('notices')">
+       <span>📢 &nbsp;Latest Notice</span><span class="arrow">›</span>
+     </button>
+   </div>
+ </div>`;
+}
+let attendanceViewDate=new Date();
+function attendanceMonthLabel(d){return d.toLocaleString('en-IN',{month:'long',year:'numeric'})}
+function attendanceDateKey(y,m,day){return `${y}-${String(m+1).padStart(2,'0')}-${String(day).padStart(2,'0')}`}
+function changeAttendanceMonth(delta){
+  attendanceViewDate=new Date(attendanceViewDate.getFullYear(),attendanceViewDate.getMonth()+delta,1);
+  const holder=$('sContent');
+  if(holder) holder.innerHTML=sAttendance();
+}
+function sAttendance(){
+  const all=db.attendance.filter(x=>x.studentId===session.id);
+  const y=attendanceViewDate.getFullYear(), m=attendanceViewDate.getMonth();
+  const monthRows=all.filter(x=>{
+    if(!x.date)return false;
+    const d=String(x.date).slice(0,10);
+    return d.startsWith(`${y}-${String(m+1).padStart(2,'0')}-`);
+  });
+  const present=monthRows.filter(x=>String(x.status).toLowerCase()==='present').length;
+  const absent=monthRows.filter(x=>String(x.status).toLowerCase()==='absent').length;
+  const total=present+absent;
+  const percent=total?((present/total)*100).toFixed(1):'0.0';
+  const byDate={};
+  monthRows.forEach(x=>{byDate[String(x.date).slice(0,10)]=String(x.status).toLowerCase()});
+  const first=new Date(y,m,1).getDay();
+  const days=new Date(y,m+1,0).getDate();
+  const cells=[];
+  for(let i=0;i<first;i++) cells.push('<div class="att-day blank"></div>');
+  const now=new Date();
+  for(let day=1;day<=days;day++){
+    const key=attendanceDateKey(y,m,day);
+    const status=byDate[key];
+    const cls=status==='present'?'present':status==='absent'?'absent':'noclass';
+    const isToday=now.getFullYear()===y&&now.getMonth()===m&&now.getDate()===day?' today':'';
+    cells.push(`<div class="att-day ${cls}${isToday}"><span class="day-no">${day}</span><span class="status-dot" title="${status==='present'?'Present':status==='absent'?'Absent':'No Class'}"></span></div>`);
+  }
+  while(cells.length%7) cells.push('<div class="att-day blank"></div>');
+  return `<div class="attendance-page">
+    <div class="att-head">
+      <button class="att-back" type="button" onclick="sPageBack()" aria-label="Back">←</button>
+      <h2>My Attendance</h2>
+      <div class="att-cal-icon">▣</div>
+    </div>
+    <div class="att-summary">
+      <div class="att-summary-row"><span class="sicon">▣</span><span>Current Month</span><span class="svalue">${attendanceMonthLabel(attendanceViewDate)}</span></div>
+      <div class="att-summary-row"><span class="sicon">▤</span><span>Total Classes</span><span class="svalue">${total}</span></div>
+      <div class="att-summary-row present"><span class="sicon">✓</span><span>Present</span><span class="svalue">${present}</span></div>
+      <div class="att-summary-row absent"><span class="sicon">⊗</span><span>Absent</span><span class="svalue">${absent}</span></div>
+      <div class="att-summary-row percent"><span class="sicon">%</span><span>Attendance %</span><span class="svalue">${percent}%</span></div>
+    </div>
+    <div class="att-calendar-title">Calendar</div>
+    <div class="att-calendar">
+      <div class="att-monthbar"><button type="button" onclick="changeAttendanceMonth(-1)" aria-label="Previous month">‹</button><strong>${attendanceMonthLabel(attendanceViewDate)}</strong><button type="button" onclick="changeAttendanceMonth(1)" aria-label="Next month">›</button></div>
+      <div class="att-week"><div>Sun</div><div>Mon</div><div>Tue</div><div>Wed</div><div>Thu</div><div>Fri</div><div>Sat</div></div>
+      <div class="att-days">${cells.join('')}</div>
+      <div class="att-legend">
+        <div class="att-legend-item"><span class="att-legend-dot present"></span>Present</div>
+        <div class="att-legend-item"><span class="att-legend-dot absent"></span>Absent</div>
+        <div class="att-legend-item"><span class="att-legend-dot noclass"></span>No Class</div>
+      </div>
+    </div>
+  </div>`;
+}
+function feeMonthLabel(v){
+ const parts=String(v||'').slice(0,7).split('-');
+ if(parts.length<2||!parts[0]||!parts[1]) return String(v||'-');
+ const d=new Date(Number(parts[0]),Number(parts[1])-1,1);
+ return d.toLocaleString('en-IN',{month:'long',year:'numeric'});
+}
+function payFeesOnline(){
+ toast('Online payment gateway abhi connect nahi hai');
+}
+function sFees(){
+ const fee=+session.fee||0, paid=+session.paid||0, due=Math.max(0,fee-paid);
+ const currentMonth=today().slice(0,7);
+ const payments=db.payments.filter(x=>x.studentId===session.id).slice().sort((a,b)=>String(b.date||b.month||'').localeCompare(String(a.date||a.month||'')));
+ const grouped=[];
+ const seen=new Set();
+ payments.forEach(p=>{
+   const key=String(p.month||p.date||'').slice(0,7);
+   if(!key||seen.has(key)) return;
+   seen.add(key);
+   const monthPays=payments.filter(x=>String(x.month||x.date||'').slice(0,7)===key);
+   const amount=monthPays.reduce((n,x)=>n+(+x.amount||0),0);
+   grouped.push({key,amount,status:'Paid'});
+ });
+ if(!seen.has(currentMonth)){
+   grouped.unshift({key:currentMonth,amount:paid,status:due>0?'Pending':'Paid'});
+ }else if(grouped.length){
+   const cur=grouped.find(x=>x.key===currentMonth);
+   if(cur) cur.status=due>0?'Pending':'Paid';
+ }
+ return `<div class="fees-page">
+   <div class="fees-head">
+     <button class="fees-back" type="button" onclick="sPageBack()" aria-label="Back">←</button>
+     <h2>My Fees</h2>
+     <button class="fees-more" type="button" aria-label="More">⋮</button>
+   </div>
+   <div class="fees-section-title">Current Month</div>
+   <div class="fees-current">
+     <div class="fees-money-icon">💰<span>₹</span></div>
+     <div class="fees-current-rows">
+       <div><span>Fee</span><b>₹${fee.toLocaleString('en-IN')}</b></div>
+       <div><span>Paid</span><b>₹${paid.toLocaleString('en-IN')}</b></div>
+       <div class="due-row"><span>Due</span><b>₹${due.toLocaleString('en-IN')}</b></div>
+     </div>
+   </div>
+   <div class="fees-section-title history-title">Payment History</div>
+   <div class="fees-history">
+     <div class="fees-history-head"><span>Month</span><span>Amount</span><span>Status</span></div>
+     ${grouped.length?grouped.slice(0,8).map(x=>`<div class="fees-history-row"><span>${esc(feeMonthLabel(x.key))}</span><span>₹${(+x.amount||0).toLocaleString('en-IN')}</span><span class="${x.status==='Pending'?'pending':'paid'}">${x.status}${x.status==='Paid'?' ☑️':''}</span></div>`).join(''):`<div class="fees-empty">No payment history</div>`}
+   </div>
+   <div class="fees-online-note">अगर बाद में online payment जोड़ना हो तो:</div>
+   <button class="fees-online" type="button" onclick="payFeesOnline()"><span>▣</span> Pay Fees Online</button>
+   <div class="fees-online-hint">button भी लगाया जा सकता है।</div>
+ </div>`;
+}
+
+let homeworkTab='pending';
+function homeworkDoneKey(){return `coaching_hw_done_${session.id}`}
+function getCompletedHomework(){try{return JSON.parse(localStorage.getItem(homeworkDoneKey())||'[]')}catch(e){return []}}
+function setHomeworkCompleted(hid,done=true){const set=new Set(getCompletedHomework());done?set.add(hid):set.delete(hid);localStorage.setItem(homeworkDoneKey(),JSON.stringify([...set]))}
+function setHomeworkTab(tab){homeworkTab=tab;const holder=$('sContent');if(holder)holder.innerHTML=sHomework()}
+function formatHomeworkDate(v){if(!v)return '-';const d=new Date(String(v).slice(0,10)+'T00:00:00');if(Number.isNaN(d.getTime()))return String(v);return d.toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'})}
+function openHomeworkDetail(hid,addHistory=true){
+ const h=db.homework.find(x=>x.id===hid&&x.teacherId===session.teacherId);if(!h)return;
+ if(addHistory&&!historyRendering){const state=appRoute('student','homeworkDetail',{homeworkId:hid});if(!history.state||history.state.page!=='homeworkDetail'||history.state.homeworkId!==hid)setAppRoute(state)}
+ const done=getCompletedHomework().includes(hid);$('sTitle').textContent='Homework Details';
+ $('sContent').innerHTML=`<div class="shw-detail"><div class="shw-detail-head"><button class="shw-detail-back" type="button" onclick="sPageBack()" aria-label="Back">←</button><h2>Homework Details</h2><button class="shw-detail-more" type="button" onclick="homeworkStudentMenu('${h.id}')" aria-label="More">⋮</button></div><div class="shw-detail-top"><div class="shw-detail-book">📚</div><div><div class="shw-detail-subject">${esc(h.subject||'Homework')}</div><div class="shw-detail-title">${esc(h.title||'Untitled Homework')}</div></div></div><div class="shw-detail-block"><div class="shw-detail-label"><span>📄</span>Question / Description</div><div class="shw-detail-text">${esc(h.desc||'No description provided.')}</div></div>${h.attachmentName||h.attachmentData?`<div class="shw-detail-block">
+<div class="shw-detail-label"><span>📎</span>Attached File / Photo</div>
+<div class="hw-attachment-preview">${renderHomeworkAttachmentPreview(h)}</div>
+<div class="shw-attachment-actions">
+<button class="shw-file" type="button" onclick="openHomeworkAttachment('${h.id}')"><span class="shw-file-icon">${isHomeworkImage(h.attachmentName)?'🖼️':isHomeworkPdf(h.attachmentName)?'📕':'📄'}</span><span class="shw-file-name">${esc(h.attachmentName||'Attached File')}</span></button>
+<button class="hw-download-btn" type="button" onclick="downloadHomeworkAttachment('${h.id}')">⬇️ Download File</button>
+</div></div>`:''}<div class="shw-detail-block"><div class="shw-detail-label"><span>📅</span>Due Date</div><div class="shw-detail-text">${esc(formatHomeworkDate(h.due))}</div></div>${done?'<div class="shw-submitted">✓ Homework Submitted</div>':`<button class="shw-submit" type="button" onclick="submitHomework('${h.id}')">Submit Homework</button>`}</div>`
+}
+function submitHomework(hid){setHomeworkCompleted(hid,true);toast('Homework submitted');openHomeworkDetail(hid,false)}
+function isHomeworkImage(name){
+ return /\.(jpg|jpeg|png|gif|webp|bmp)$/i.test(String(name||''));
+}
+function isHomeworkPdf(name){
+ return /\.pdf$/i.test(String(name||''));
+}
+function renderHomeworkAttachmentPreview(h){
+ if(!h||!h.attachmentData)return '';
+ const src=esc(h.attachmentData);
+ if(isHomeworkImage(h.attachmentName)){
+   return `<img class="hw-image-preview" src="${src}" alt="${esc(h.attachmentName||'Attached Photo')}">`;
+ }
+ if(isHomeworkPdf(h.attachmentName)){
+   return `<iframe class="hw-pdf-preview" src="${src}" title="${esc(h.attachmentName||'PDF')}"></iframe>`;
+ }
+ return `<div class="hw-file-preview-note">📄 ${esc(h.attachmentName||'Attached File')}<br>Preview is not available for this file type. Use Download.</div>`;
+}
+function openHomeworkAttachment(hid){
+ const h=db.homework.find(x=>x.id===hid&&x.teacherId===session.teacherId);
+ if(!h||!h.attachmentData)return toast('Attached file available nahi hai');
+ const w=window.open('','_blank');
+ if(!w)return toast('Browser ne new tab block kiya hai');
+ const name=esc(h.attachmentName||'Homework Attachment');
+ if(isHomeworkImage(h.attachmentName)){
+   w.document.write(`<html><head><title>${name}</title></head><body style="margin:0;background:#111;display:flex;align-items:center;justify-content:center;min-height:100vh"><img src="${esc(h.attachmentData)}" style="max-width:100%;max-height:100vh;object-fit:contain"></body></html>`);
+ }else if(isHomeworkPdf(h.attachmentName)){
+   w.document.write(`<html><head><title>${name}</title></head><body style="margin:0"><iframe src="${esc(h.attachmentData)}" style="width:100%;height:100vh;border:0"></iframe></body></html>`);
+ }else{
+   w.document.write(`<html><head><title>${name}</title></head><body style="font-family:Arial;padding:30px"><h3>${name}</h3><p>Preview is not available. Please use the Download button.</p></body></html>`);
+ }
+ w.document.close();
+}
+async function downloadHomeworkAttachment(hid){
+ const h=db.homework.find(x=>x.id===hid&&x.teacherId===session.teacherId);
+ if(!h||!h.attachmentData)return toast('Attached file available nahi hai');
+
+ try{
+   const dataUrl=h.attachmentData;
+   let blob;
+
+   // Convert the stored Data URL into a real Blob.
+   // This avoids browsers ignoring the download attribute on data: URLs.
+   if(dataUrl.startsWith('data:')){
+     const parts=dataUrl.split(',');
+     const meta=parts[0];
+     const base64=parts.slice(1).join(',');
+     const mime=(meta.match(/data:([^;]+)/i)||[])[1] || 'application/octet-stream';
+     const binary=atob(base64);
+     const bytes=new Uint8Array(binary.length);
+     for(let i=0;i<binary.length;i++) bytes[i]=binary.charCodeAt(i);
+     blob=new Blob([bytes],{type:mime});
+   }else{
+     // Fallback for non-data URLs.
+     const response=await fetch(dataUrl);
+     if(!response.ok)throw new Error('File fetch failed');
+     blob=await response.blob();
+   }
+
+   const url=URL.createObjectURL(blob);
+   const a=document.createElement('a');
+   a.href=url;
+   a.download=h.attachmentName||'homework-attachment';
+   a.style.display='none';
+   document.body.appendChild(a);
+   a.click();
+
+   setTimeout(()=>{
+     a.remove();
+     URL.revokeObjectURL(url);
+   },1000);
+
+   toast('File download ho raha hai...');
+ }catch(e){
+   console.error('Homework download error:',e);
+   toast('Download nahi ho saka. Dobara try kijiye.');
+ }
+}
+function homeworkStudentMenu(hid){const done=getCompletedHomework().includes(hid);openModal('Homework Options',`<div class="card" style="box-shadow:none;border:0"><div class="row"><b>Status</b><span>${done?'Submitted':'Pending'}</span></div>${done?`<button class="btn soft full" onclick="setHomeworkCompleted('${hid}',false);closeModal();openHomeworkDetail('${hid}',false)">↩️ Mark as Pending</button>`:''}</div>`)}
+function sHomework(){
+ const all=db.homework.filter(x=>x.teacherId===session.teacherId).slice().sort((a,b)=>String(a.due||'').localeCompare(String(b.due||'')));const doneSet=new Set(getCompletedHomework());const items=all.filter(x=>homeworkTab==='completed'?doneSet.has(x.id):!doneSet.has(x.id));
+ return `<div class="student-homework-page"><div class="shw-head"><button class="shw-back" type="button" onclick="sPageBack()" aria-label="Back">←</button><h2>My Homework</h2><button class="shw-notify" type="button" aria-label="Notifications">♧</button></div><div class="shw-tabs"><button class="shw-tab ${homeworkTab==='pending'?'active':''}" type="button" onclick="setHomeworkTab('pending')">Pending</button><button class="shw-tab ${homeworkTab==='completed'?'active':''}" type="button" onclick="setHomeworkTab('completed')">Completed</button></div><div class="shw-list">${items.map(x=>{const done=doneSet.has(x.id);const late=String(x.due||'')<today()&&!done;return `<div class="shw-card" role="button" tabindex="0" onclick="openHomeworkDetail('${x.id}')"><div class="shw-book">📚</div>${done?'<div class="shw-completed-badge">✓ Completed</div>':''}<div class="shw-card-title">${esc(x.subject||'Homework')}</div><div class="shw-card-desc">${esc(x.title||'Untitled Homework')}</div><div class="shw-due">📅 Due: <span class="${late?'late':''}">${esc(formatHomeworkDate(x.due))}</span></div><div class="shw-arrow">›</div></div>`}).join('')||`<div class="shw-empty">${homeworkTab==='completed'?'No completed homework':'No pending homework'}</div>`}</div></div>`
+}
+function formatNoticeDate(v){
+ if(!v)return '-';
+ const d=new Date(String(v).slice(0,10)+'T00:00:00');
+ if(Number.isNaN(d.getTime()))return String(v);
+ return d.toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'});
+}
+function openNoticeDetail(nid,addHistory=true){
+ const n=db.notices.find(x=>x.id===nid&&x.teacherId===session.teacherId);
+ if(!n)return;
+ if(addHistory&&!historyRendering){
+   const state=appRoute('student','noticeDetail',{noticeId:nid});
+   if(!history.state||history.state.page!=='noticeDetail'||history.state.noticeId!==nid)setAppRoute(state);
+ }
+ $('sTitle').textContent='Notice Details';
+ $('sContent').innerHTML=`<div class="snb-detail">
+   <div class="snb-detail-head">
+     <button class="snb-detail-back" type="button" onclick="sPageBack()" aria-label="Back">←</button>
+     <h2>Notice Details</h2>
+     <button class="snb-detail-more" type="button" onclick="noticeStudentMenu('${n.id}')" aria-label="More">⋮</button>
+   </div>
+   <div class="snb-detail-icon">📣</div>
+   <h3 class="snb-detail-title">${esc(n.title||'Notice')}</h3>
+   <div class="snb-detail-date">📅 ${esc(formatNoticeDate(n.date))}</div>
+   <div class="snb-detail-message">${esc(n.desc||'No message available.')}</div>
+ </div>`;
+}
+function noticeStudentMenu(nid){
+ const n=db.notices.find(x=>x.id===nid&&x.teacherId===session.teacherId);
+ if(!n)return;
+ openModal('Notice',`<div class="card" style="box-shadow:none;border:0"><h3>${esc(n.title||'Notice')}</h3><div class="muted">📅 ${esc(formatNoticeDate(n.date))}</div><p style="white-space:pre-wrap;line-height:1.6">${esc(n.desc||'No message available.')}</p></div>`);
+}
+function sNotices(){
+ const a=db.notices.filter(x=>x.teacherId===session.teacherId).slice().sort((a,b)=>String(b.date||'').localeCompare(String(a.date||'')));
+ return `<div class="student-notice-page">
+   <div class="snb-head">
+     <button class="snb-back" type="button" onclick="sPageBack()" aria-label="Back">←</button>
+     <h2>Notice Board</h2>
+     <button class="snb-notify" type="button" aria-label="Notifications">♧</button>
+   </div>
+   <div class="snb-list">
+     ${a.map(x=>`<div class="snb-card" role="button" tabindex="0" onclick="openNoticeDetail('${x.id}')">
+       <div class="snb-icon">📣</div>
+       <div class="snb-title">${esc(x.title||'Untitled Notice')}</div>
+       <div class="snb-desc">${esc(x.desc||'')}</div>
+       <div class="snb-date">📅 ${esc(formatNoticeDate(x.date))}</div>
+       <div class="snb-arrow">›</div>
+     </div>`).join('')||'<div class="snb-empty">No notices available</div>'}
+   </div>
+ </div>`;
+}
+function sProfile(){
+ const photo=session.photo
+   ? `<img class="spr-photo" src="${session.photo}" alt="Student Photo">`
+   : `<div class="spr-photo-fallback">👨‍🎓</div>`;
+
+ return `<div class="student-profile-reference">
+   <div class="spr-phone">
+     <div class="spr-topbar">
+       <button type="button" onclick="sPageBack()" aria-label="Back">←</button>
+       <div class="spr-title">Profile</div>
+       <button type="button" onclick="studentSelfProfileMenu()" aria-label="More">⋮</button>
+     </div>
+
+     <div class="spr-hero">
+       ${photo}
+       <h2 class="spr-name">${esc(session.name||'Student')}</h2>
+     </div>
+
+     <div class="spr-section-title">Details</div>
+
+     <div class="spr-details">
+       <div class="spr-row"><span class="spr-icon">🪪</span><span class="spr-label">Student ID</span><span class="spr-colon">:</span><span class="spr-value">${esc(session.sid||'-')}</span></div>
+       <div class="spr-row"><span class="spr-icon">🎓</span><span class="spr-label">Class</span><span class="spr-colon">:</span><span class="spr-value">${esc(session['class']||'-')}</span></div>
+       <div class="spr-row"><span class="spr-icon">👥</span><span class="spr-label">Batch</span><span class="spr-colon">:</span><span class="spr-value">${esc(session.batch||'-')}</span></div>
+       <div class="spr-row"><span class="spr-icon">👤</span><span class="spr-label">Father Name</span><span class="spr-colon">:</span><span class="spr-value">${esc(session.father||'-')}</span></div>
+       <div class="spr-row"><span class="spr-icon">📞</span><span class="spr-label">Parent Mobile</span><span class="spr-colon">:</span><span class="spr-value">${esc(session.mobile||'-')}</span></div>
+       <div class="spr-row"><span class="spr-icon">📅</span><span class="spr-label">Joining Date</span><span class="spr-colon">:</span><span class="spr-value">${esc(session.joiningDate||'-')}</span></div>
+     </div>
+
+     <div class="spr-actions">
+       <button class="spr-password" type="button" onclick="changeStudentPassword()">Change Password</button>
+     </div>
+   </div>
+ </div>`;
+}
+
+function studentSelfProfileMenu(){
+ openModal('Profile Options',`<div class="grid">
+   <button class="btn soft full" onclick="closeModal();sPage('profile',false)">👤 Profile</button>
+   <button class="btn primary full" onclick="closeModal();changeStudentPassword()">🔐 Change Password</button>
+ </div>`);
+}
+
+function changeStudentPassword(){
+ openModal('Change Password',`
+   <div class="field"><label>Current Password</label><div class="password-wrap"><input id="oldStudentPass" type="password"><button type="button" class="password-toggle" onclick="togglePassword('oldStudentPass',this)">👁️</button></div></div>
+   <div class="field"><label>New Password</label><div class="password-wrap"><input id="newStudentPass" type="password" placeholder="Minimum 4 characters"><button type="button" class="password-toggle" onclick="togglePassword('newStudentPass',this)">👁️</button></div></div>
+   <div class="field"><label>Confirm New Password</label><div class="password-wrap"><input id="confirmStudentPass" type="password"><button type="button" class="password-toggle" onclick="togglePassword('confirmStudentPass',this)">👁️</button></div></div>
+   <button class="btn primary full" onclick="saveStudentPassword()">Save Password</button>
+ `);
+}
+
+function saveStudentPassword(){
+ const oldPass=$('oldStudentPass').value;
+ const newPass=$('newStudentPass').value;
+ const confirmPass=$('confirmStudentPass').value;
+ if(oldPass!==session.password)return toast('Current password galat hai');
+ if(newPass.length<4)return toast('New password kam se kam 4 characters ka rakhein');
+ if(newPass!==confirmPass)return toast('New password aur confirm password match nahi karte');
+ const s=db.students.find(x=>x.id===session.id);
+ if(!s)return toast('Student account nahi mila');
+ s.password=newPass;
+ session.password=newPass;
+ save();
+ closeModal();
+ toast('Password successfully changed');
+}
+
+function enterFromSplash(){
+ $('splashScreen').classList.add('hide');
+ $('auth').classList.remove('hidden');
+ backToLoginChooser();
+}
+function startSplash(){loadLoginBranding();}
+window.addEventListener('load',startSplash);
+document.addEventListener('click',e=>{if(e.target.closest('#splashScreen'))enterFromSplash()});
+</script>
+</body>
+</html>
